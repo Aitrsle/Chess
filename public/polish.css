@@ -1,0 +1,17 @@
+/* NovaChess visual refinement — conserva el layout y los componentes originales. */
+:root { --nova-shadow: 0 14px 38px rgba(28,48,31,.085); }
+body { background: radial-gradient(ellipse at 80% 0%,#e5eddf 0,transparent 36%),linear-gradient(135deg,#f3f5ef,#eaf0e7); }
+.sidebar { background: radial-gradient(circle at 18% 5%,#344b38,transparent 40%),linear-gradient(180deg,#1d3024,#14221a); box-shadow: 8px 0 35px #182b1e14; }
+.nav-link { border-radius: 11px; transition: background .2s,transform .2s; }.nav-link:hover { transform: translateX(2px); }
+.nav-link.active { background: linear-gradient(110deg,#8eaf69,#64884b); box-shadow: 0 7px 18px #0002; }
+.app-main { padding-top: 38px; }.welcome-bar h1 { letter-spacing: -1.8px; }
+.game-tab { border-radius: 14px; transition: transform .2s,box-shadow .2s,border-color .2s; }.game-tab:hover { transform: translateY(-2px); box-shadow: 0 8px 22px #263c2410; }
+.game-card,.insight-card,.bot-card { border: 1px solid #e3e9df; border-radius: 17px; box-shadow: var(--nova-shadow); }
+.game-card { background: rgba(255,255,255,.94); }.chessboard { box-shadow: 0 12px 30px #17251d20; }
+.tool-button,.mini-tool,.icon-button { transition: transform .18s,background .18s; }.tool-button:hover,.mini-tool:hover,.icon-button:hover { transform: translateY(-1px); }
+.clock { font-variant-numeric: tabular-nums; }.player-row { min-height: 60px; }
+.bot-card,.insight-card { overflow: hidden; }.panel-tabs { border-radius: 11px; }.panel-tab { border-radius: 9px; }
+.feature-strip article { border: 1px solid #e5eae1; border-radius: 14px; background: #ffffffc9; box-shadow: 0 6px 18px #1d35200b; transition: transform .2s,box-shadow .2s; }.feature-strip article:hover { transform: translateY(-3px); box-shadow: var(--nova-shadow); }
+button:focus-visible,input:focus-visible { outline: 3px solid #9dbd78; outline-offset: 3px; }
+@media(max-width:760px) { .app-main { padding-top: 23px; }.welcome-bar h1 { font-size: clamp(27px,7vw,35px); }.game-card { border-radius: 13px; } }
+@media(prefers-reduced-motion:reduce) { *,*:before,*:after { scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important; } }

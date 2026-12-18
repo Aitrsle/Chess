@@ -8,12 +8,45 @@
     <title>NovaChess · Tu próximo movimiento</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/auth.css" />
+    <link rel="stylesheet" href="/polish.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
     <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   </head>
   <body>
+    <section class="auth-screen" id="authScreen" aria-label="Acceso a NovaChess">
+      <div class="auth-shell">
+        <div class="auth-brand"><img src="/nova-mark.svg" alt=""><span>nova<em>chess</em></span></div>
+        <div class="auth-presentation">
+          <span class="auth-kicker">THINK · PLAY · IMPROVE</span>
+          <h1>Tu próxima gran<br><em>jugada empieza aquí.</em></h1>
+          <p>Entrena con inteligencia, juega con tus amigos y descubre cómo mejorar en cada movimiento.</p>
+          <div class="auth-board" aria-hidden="true"><span>♜</span><span>♞</span><span>♝</span><span>♛</span><span>♚</span><span>♝</span><span>♞</span><span>♜</span></div>
+          <div class="auth-pills"><span>✦ Stockfish integrado</span><span>♟ Partidas online</span><span>◎ Revisión inteligente</span></div>
+        </div>
+        <form class="auth-card" id="authForm">
+          <span class="auth-kicker">BIENVENIDO A NOVACHESS</span>
+          <h2 id="authHeading">Vuelve al tablero.</h2>
+          <p id="authDescription">Inicia sesión para continuar tu progreso.</p>
+          <label id="authNameLabel" hidden for="authName">Nombre de jugador</label>
+          <input id="authName" type="text" placeholder="Tu nombre" autocomplete="nickname" hidden>
+          <label for="authEmail">Correo electrónico</label>
+          <input id="authEmail" type="email" placeholder="nombre@correo.com" autocomplete="email" required>
+          <label for="authPassword">Contraseña</label>
+          <input id="authPassword" type="password" placeholder="Mínimo 8 caracteres" minlength="8" autocomplete="current-password" required>
+          <button type="button" class="auth-forgot" id="authForgot">¿Has olvidado tu contraseña?</button>
+          <button class="auth-submit" id="authSubmit" type="submit">Iniciar sesión <span>→</span></button>
+          <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+          <div class="auth-divider"><span>O</span></div>
+          <button type="button" class="auth-guest" id="authGuest">Continuar como invitado</button>
+          <p class="auth-switch"><span id="authSwitchLabel">¿No tienes cuenta?</span> <button type="button" id="authSwitch">Crear cuenta</button></p>
+          <p class="auth-legal">Tu cuenta es privada. Nunca compartiremos tu contraseña.</p>
+        </form>
+      </div>
+    </section>
     <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="grain"></div>
     <header class="sidebar">
       <a class="brand" href="#inicio" aria-label="NovaChess, inicio"><img src="/nova-mark.svg" alt="" /><span>nova<em>chess</em></span></a>
@@ -136,5 +169,6 @@
     <div class="promotion-modal hidden" id="promotionModal"><div class="promotion-box"><p>¿En qué se transforma tu peón?</p><div id="promotionChoices"></div></div></div>
     <div class="toast hidden" id="toast" role="status"></div>
     <script type="module" src="/app.js"></script>
+    <script type="module" src="/auth.js"></script>
   </body>
 </html>

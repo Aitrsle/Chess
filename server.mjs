@@ -1,9 +1,20 @@
+import { readFileSync, existsSync } from 'node:fs';
 import express from 'express';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { Server } from 'socket.io';
 import { Chess } from 'chess.js';
+
+// Carga .env sin dependencias adicionales. Las variables del sistema tienen prioridad.
+const envPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '.env');
+if (existsSync(envPath)) {
+  for (const line of readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+    if (!match || match[1] in process.env) continue;
+    process.env[match[1]] = match[2].replace(/^(['\"])(.*)\1$/, '$2').replace(/\s+#.*$/, '');
+  }
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, 'public');
@@ -19,6 +30,13 @@ const MAX_ROOMS = 500;
 const MOVE_RATE = { windowMs: 2000, max: 8 };
 
 app.disable('x-powered-by');
+app.get('/api/config', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    supabaseUrl: process.env.SUPABASE_URL || '',
+    supabaseAnonKey: process.env.SUPABASE_ANON_KEY || ''
+  });
+});
 app.use(express.static(publicDir, { index: 'index.html' }));
 // Solo las rutas "de aplicación" (sin extensión) vuelven a index.html.
 // Así un recurso que falta (p. ej. un .wasm) devuelve 404 real en lugar de HTML.
