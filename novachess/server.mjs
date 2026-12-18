@@ -1,0 +1,275 @@
+import express from 'express';
+import { createServer } from 'node:http';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { Server } from 'socket.io';
+import { Chess } from 'chess.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const publicDir = path.join(__dirname, 'public');
+
+const app = express();
+const httpServer = createServer(app);
+const io = new Server(httpServer, { transports: ['websocket', 'polling'] });
+const rooms = new Map();
+const port = Number(process.env.PORT || 3002);
+
+const INITIAL_TIME_MS = Math.max(1, Number(process.env.CLOCK_SECONDS) || 600) * 1000;
+const MAX_ROOMS = 500;
+const MOVE_RATE = { windowMs: 2000, max: 8 };
+
+app.disable('x-powered-by');
+app.use(express.static(publicDir, { index: 'index.html' }));
+// Solo las rutas "de aplicación" (sin extensión) vuelven a index.html.
+// Así un recurso que falta (p. ej. un .wasm) devuelve 404 real en lugar de HTML.
+app.get('/{*splat}', (req, res, next) => {
+  if (path.extname(req.path)) return next();
+  res.sendFile('index.html', { root: publicDir });
+});
+
+function safeRoomId(value) {
+  return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+}
+
+const isSquare = (value) => typeof value === 'string' && /^[a-h][1-8]$/.test(value);
+
+function liveClock(room) {
+  const clock = { ...room.clock };
+  if (room.turnStartedAt && !room.result && !room.game.isGameOver()) {
+    const turn = room.game.turn();
+    clock[turn] = Math.max(0, clock[turn] - (Date.now() - room.turnStartedAt));
+  }
+  return clock;
+}
+
+function outcome(room) {
+  if (room.result) return room.result;
+  const g = room.game;
+  if (g.isCheckmate()) return { winner: g.turn() === 'w' ? 'b' : 'w', reason: 'jaque mate' };
+  if (g.isStalemate()) return { winner: null, reason: 'ahogado' };
+  if (g.isThreefoldRepetition()) return { winner: null, reason: 'triple repetición' };
+  if (g.isInsufficientMaterial()) return { winner: null, reason: 'material insuficiente' };
+  if (g.isDrawByFiftyMoves()) return { winner: null, reason: 'regla de los 50 movimientos' };
+  if (g.isDraw()) return { winner: null, reason: 'tablas' };
+  return null;
+}
+
+function serialize(room) {
+  const result = outcome(room);
+  return {
+    roomId: room.id,
+    fen: room.game.fen(),
+    history: room.history,
+    turn: room.game.turn(),
+    status: result ? 'finished' : 'playing',
+    result,
+    clock: { ...liveClock(room), running: room.turnStartedAt && !result ? room.game.turn() : null },
+    presence: {
+      white: Boolean(room.players.white),
+      black: Boolean(room.players.black),
+      spectators: room.spectators.size
+    }
+  };
+}
+
+function announce(room) {
+  io.to(room.id).emit('room:state', serialize(room));
+}
+
+function freezeClock(room) {
+  if (room.turnStartedAt) {
+    const turn = room.game.turn();
+    room.clock[turn] = Math.max(0, room.clock[turn] - (Date.now() - room.turnStartedAt));
+    room.turnStartedAt = null;
+  }
+  clearTimeout(room.flagTimer);
+  room.flagTimer = null;
+}
+
+function armFlagTimer(room) {
+  clearTimeout(room.flagTimer);
+  if (!room.turnStartedAt || room.result) return;
+  const turn = room.game.turn();
+  const remaining = room.clock[turn];
+  room.flagTimer = setTimeout(() => {
+    if (room.result || room.game.isGameOver()) return;
+    freezeClock(room);
+    const loser = room.game.turn();
+    room.clock[loser] = 0;
+    room.result = { winner: loser === 'w' ? 'b' : 'w', reason: 'tiempo agotado' };
+    announce(room);
+  }, remaining + 30);
+}
+
+function createRoom(id) {
+  return {
+    id,
+    game: new Chess(),
+    history: [],
+    players: { white: null, black: null },
+    spectators: new Set(),
+    clock: { w: INITIAL_TIME_MS, b: INITIAL_TIME_MS },
+    turnStartedAt: null,
+    flagTimer: null,
+    result: null
+  };
+}
+
+function resetRoom(room) {
+  clearTimeout(room.flagTimer);
+  room.game = new Chess();
+  room.history = [];
+  room.clock = { w: INITIAL_TIME_MS, b: INITIAL_TIME_MS };
+  room.turnStartedAt = null;
+  room.flagTimer = null;
+  room.result = null;
+}
+
+function destroyIfEmpty(room) {
+  if (!room.players.white && !room.players.black && room.spectators.size === 0) {
+    clearTimeout(room.flagTimer);
+    rooms.delete(room.id);
+  }
+}
+
+function leaveCurrentRoom(socket) {
+  if (!socket.data.roomId) return;
+  const room = rooms.get(socket.data.roomId);
+  socket.data.roomId = null;
+  const color = socket.data.color;
+  socket.data.color = null;
+  if (!room) return;
+  if (color === 'white' || color === 'black') {
+    if (room.players[color] === socket.id) room.players[color] = null;
+  } else {
+    room.spectators.delete(socket.id);
+  }
+  socket.leave(room.id);
+  announce(room);
+  destroyIfEmpty(room);
+}
+
+function tooFast(socket) {
+  const now = Date.now();
+  const bucket = (socket.data.moveTimes ||= []);
+  while (bucket.length && now - bucket[0] > MOVE_RATE.windowMs) bucket.shift();
+  if (bucket.length >= MOVE_RATE.max) return true;
+  bucket.push(now);
+  return false;
+}
+
+io.on('connection', (socket) => {
+  socket.on('room:join', (payload, reply) => {
+    const respond = typeof reply === 'function' ? reply : () => {};
+    const id = safeRoomId(payload?.roomId);
+    if (id.length < 4) return respond({ ok: false, message: 'El código debe tener al menos 4 caracteres.' });
+    if (socket.data.roomId === id) {
+      const current = rooms.get(id);
+      if (current) return respond({ ok: true, roomId: id, color: socket.data.color, state: serialize(current) });
+    }
+    leaveCurrentRoom(socket);
+
+    let room = rooms.get(id);
+    if (!room) {
+      if (rooms.size >= MAX_ROOMS) return respond({ ok: false, message: 'El servidor tiene demasiadas salas abiertas. Inténtalo más tarde.' });
+      room = createRoom(id);
+      rooms.set(id, room);
+    }
+    const color = !room.players.white ? 'white' : !room.players.black ? 'black' : 'spectator';
+    if (color === 'spectator') room.spectators.add(socket.id);
+    else room.players[color] = socket.id;
+    socket.join(id);
+    socket.data.roomId = id;
+    socket.data.color = color;
+    respond({ ok: true, roomId: id, color, state: serialize(room) });
+    announce(room);
+  });
+
+  socket.on('room:leave', (reply) => {
+    leaveCurrentRoom(socket);
+    if (typeof reply === 'function') reply({ ok: true });
+  });
+
+  socket.on('room:move', (payload, reply) => {
+    const respond = typeof reply === 'function' ? reply : () => {};
+    const room = rooms.get(socket.data.roomId);
+    const color = socket.data.color;
+    if (!room || !['white', 'black'].includes(color)) return respond({ ok: false, message: 'No estás en una partida activa.' });
+    if (tooFast(socket)) return respond({ ok: false, message: 'Demasiadas jugadas seguidas.' });
+    if (outcome(room)) return respond({ ok: false, message: 'La partida ya ha terminado.' });
+    if ((room.game.turn() === 'w' ? 'white' : 'black') !== color) return respond({ ok: false, message: 'No es tu turno.' });
+
+    const { from, to, promotion } = payload || {};
+    if (!isSquare(from) || !isSquare(to)) return respond({ ok: false, message: 'Movimiento no válido.' });
+    if (promotion != null && !['q', 'r', 'b', 'n'].includes(promotion)) return respond({ ok: false, message: 'Promoción no válida.' });
+
+    // Descuenta el tiempo consumido por quien mueve.
+    const mover = room.game.turn();
+    if (room.turnStartedAt) {
+      room.clock[mover] = Math.max(0, room.clock[mover] - (Date.now() - room.turnStartedAt));
+      if (room.clock[mover] <= 0) {
+        freezeClock(room);
+        room.result = { winner: mover === 'w' ? 'b' : 'w', reason: 'tiempo agotado' };
+        announce(room);
+        return respond({ ok: false, message: 'Tiempo agotado.' });
+      }
+    }
+
+    let move;
+    try { move = room.game.move({ from, to, promotion: promotion || 'q' }); } catch { move = null; }
+    if (!move) {
+      if (room.turnStartedAt) room.turnStartedAt = Date.now();
+      return respond({ ok: false, message: 'Movimiento no válido.' });
+    }
+
+    room.history.push({
+      san: move.san,
+      from: move.from,
+      to: move.to,
+      color: move.color,
+      promotion: move.promotion || null,
+      fen: room.game.fen()
+    });
+    // El reloj empieza a correr tras la primera jugada de las blancas.
+    if (outcome(room)) freezeClock(room);
+    else { room.turnStartedAt = Date.now(); armFlagTimer(room); }
+
+    io.to(room.id).emit('room:move', { move: room.history.at(-1), state: serialize(room) });
+    respond({ ok: true });
+  });
+
+  socket.on('room:resign', (reply) => {
+    const respond = typeof reply === 'function' ? reply : () => {};
+    const room = rooms.get(socket.data.roomId);
+    const color = socket.data.color;
+    if (!room || !['white', 'black'].includes(color)) return respond({ ok: false });
+    if (outcome(room)) return respond({ ok: false });
+    freezeClock(room);
+    room.result = { winner: color === 'white' ? 'b' : 'w', reason: 'abandono' };
+    announce(room);
+    respond({ ok: true });
+  });
+
+  socket.on('room:reset', (reply) => {
+    const respond = typeof reply === 'function' ? reply : () => {};
+    const room = rooms.get(socket.data.roomId);
+    if (!room || !['white', 'black'].includes(socket.data.color)) return respond({ ok: false });
+    resetRoom(room);
+    announce(room);
+    respond({ ok: true });
+  });
+
+  socket.on('disconnect', () => leaveCurrentRoom(socket));
+});
+
+httpServer.listen(port, () => {
+  console.log(`NovaChess listo en http://localhost:${port}`);
+});
+
+function shutdown() {
+  io.close();
+  httpServer.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 1500).unref();
+}
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

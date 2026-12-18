@@ -1,0 +1,299 @@
+:root{--forest:#1c2922;--forest-2:#24352b;--panel:#f6f1e8;--ink:#243129;--muted:#728076;--line:#d9dfd4;--green:#82a85b;--green-dark:#527346;--lime:#b7d57a;--gold:#e4b96b;--coral:#dc725e;--blue:#74a0bd;--board-light:#f0d9b5;--board-dark:#769656;--shadow:0 18px 45px rgba(15,31,20,.17)}
+*{box-sizing:border-box}html{background:var(--forest)}body{margin:0;min-width:320px;color:var(--ink);background:linear-gradient(120deg,#ecf0e9 0%,#f7f5ee 50%,#e7ede6 100%);font-family:"DM Sans",Arial,sans-serif;letter-spacing:-.015em}.ambient{position:fixed;z-index:-1;border-radius:999px;filter:blur(2px);opacity:.38}.ambient-one{height:480px;width:480px;right:-130px;top:-150px;background:#b8d59a}.ambient-two{height:420px;width:420px;left:170px;bottom:-220px;background:#cde1bd}.grain{position:fixed;inset:0;z-index:-1;opacity:.13;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E")}button,input{font:inherit}button{border:0;cursor:pointer;color:inherit}.hidden{display:none!important}
+.sidebar{position:fixed;inset:0 auto 0 0;width:236px;padding:26px 15px 18px;display:flex;flex-direction:column;color:#e9efe4;background:linear-gradient(170deg,#1f2d25,#17221c);box-shadow:6px 0 25px #10201519;z-index:10}.brand{display:flex;align-items:center;gap:9px;margin:0 9px 32px;color:#fff;text-decoration:none;font-size:21px;font-weight:700;letter-spacing:-.075em}.brand img{width:33px;height:36px}.brand em{color:#b9d27b;font-style:normal}nav{display:grid;gap:5px}.nav-link{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:9px;background:transparent;color:#9cac9e;text-align:left;font-size:13px;font-weight:700;transition:.18s}.nav-icon{width:19px;text-align:center;color:#8fa96d;font:20px Georgia,serif}.nav-link:hover{background:#ffffff0b;color:#f4f6f2}.nav-link.active{background:linear-gradient(100deg,#8fb765,#789b54);color:#fff;box-shadow:0 8px 18px #101e1280}.nav-link.active .nav-icon{color:#fff}.sidebar-spacer{flex:1}.sidebar-puzzle{margin:0 2px 17px;padding:11px 9px;display:grid;grid-template-columns:30px 1fr 17px;gap:7px;align-items:center;border:1px solid #ffffff13;border-radius:10px;background:#ffffff08}.sidebar-puzzle>span{font:23px Georgia;color:#dcb56c}.sidebar-puzzle strong,.sidebar-puzzle small{display:block}.sidebar-puzzle strong{font-size:10px}.sidebar-puzzle small{margin-top:3px;color:#94a497;font-size:8px}.sidebar-puzzle button{background:transparent;color:#c4dba5;font-size:21px;padding:0}.sidebar-footer{display:flex;align-items:center;justify-content:space-between;padding:13px 8px 0;border-top:1px solid #ffffff15}.online-dot{display:flex;align-items:center;gap:7px;color:#a8b6aa;font:500 9px "DM Mono",monospace;letter-spacing:.08em}.online-dot i{display:block;width:7px;height:7px;border-radius:50%;background:#b7d57a;box-shadow:0 0 0 4px #b7d57a1c}.profile{width:31px;height:31px;border-radius:50%;color:#25331e;background:linear-gradient(145deg,#f6d29b,#b9d27b);font-size:10px;font-weight:800}
+.app-main{max-width:1420px;margin-left:236px;padding:37px clamp(26px,4vw,70px) 42px}.welcome-bar{display:flex;justify-content:space-between;align-items:center;margin:0 auto 24px;max-width:1160px}.eyebrow{margin:0 0 8px;color:#76925d;font:600 10px "DM Mono",monospace;letter-spacing:.1em}h1,h2{margin:0;font-family:Fraunces,Georgia,serif;letter-spacing:-.06em}h1{font-size:clamp(31px,3.2vw,46px);line-height:1;color:#243129}h1 em,h2 em{color:#6f9554;font-style:normal}.welcome-actions{display:flex;gap:10px}.icon-button{width:44px;height:44px;border:1px solid #d3dbcf;border-radius:10px;background:#ffffff9c;color:#527346;font-size:21px}.online-button{min-height:44px;padding:0 16px;border-radius:10px;color:white;background:linear-gradient(105deg,#83a85c,#6b9050);box-shadow:0 9px 19px #6e96454d;font-size:12px;font-weight:700;transition:transform .18s,filter .18s}.online-button span{font:17px Georgia;margin-right:6px}.online-button:hover{transform:translateY(-2px);filter:saturate(1.12)}
+.game-tabs{max-width:1160px;margin:0 auto 19px;display:flex;gap:8px}.game-tab{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid transparent;border-radius:12px;background:#ffffff82;color:#617063;text-align:left;transition:.18s}.game-tab:hover{background:#fff}.game-tab.selected{background:#fff;border-color:#d9e4d1;box-shadow:0 8px 18px #263c2420;color:#30432e}.tab-symbol{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#edf3e7;color:#739653;font:19px Georgia}.game-tab:nth-child(2) .tab-symbol{background:#f6eee0;color:#b88b42}.game-tab:nth-child(3) .tab-symbol{background:#e8f0f3;color:#648eac}.game-tab b,.game-tab small{display:block}.game-tab b{font-size:11px}.game-tab small{margin-top:2px;color:#849084;font-size:9px}
+.arena-layout{max-width:1160px;margin:auto;display:grid;grid-template-columns:minmax(495px,760px) minmax(310px,370px);justify-content:center;align-items:start;gap:21px}.game-card{min-width:0;padding:14px 15px 11px;border:1px solid #d8dfd3;border-radius:17px;background:#fbfaf5;box-shadow:var(--shadow)}.game-card-top{display:flex;justify-content:space-between;align-items:center;height:22px;margin:0 2px 6px}.game-label{display:flex;gap:7px;align-items:center;color:#7d8c7b;font:600 9px "DM Mono",monospace;letter-spacing:.09em}.game-label i{display:block;width:6px;height:6px;border-radius:50%;background:#a7c872;box-shadow:0 0 0 3px #a7c8722c}.game-tools{display:flex;gap:3px}.mini-tool{height:23px;min-width:23px;border-radius:5px;background:transparent;color:#97a397;font-size:12px}.mini-tool:hover{background:#edf1e9}.player-row{height:51px;display:flex;align-items:center;gap:9px;padding:0 3px}.avatar{position:relative;width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border-radius:50%;overflow:visible}.avatar>i{position:absolute;right:-1px;bottom:1px;width:8px;height:8px;border:2px solid #fbfaf5;border-radius:50%;background:#9bc46e}.avatar-opponent{background:#d6e2c7;overflow:hidden}.avatar-opponent img{width:36px;height:36px}.avatar-self{color:#fff;background:linear-gradient(145deg,#dd9d75,#a95d4a);font-size:11px;font-weight:700}.player-details{display:grid;min-width:0;line-height:1.15}.player-details strong{font-size:12px;font-weight:700}.player-details span{overflow:hidden;color:#829083;text-overflow:ellipsis;white-space:nowrap;font-size:9px;margin-top:4px}.verified{display:inline-grid!important;place-items:center;overflow:visible!important;width:12px;height:12px;color:#fff!important;background:#7fa362;border-radius:50%;font-size:8px!important}.player-streak{margin-left:auto;color:#c59440;font-size:12px;font-weight:700}.player-streak span{font:600 8px "DM Mono";letter-spacing:.06em}.turn-indicator{margin-left:auto;color:#8a9689;font:600 9px "DM Mono",monospace;letter-spacing:.08em}.your-turn{color:#5d8c3a}.clock{min-width:59px;padding:8px 7px;border-radius:7px;color:#435341;background:#e9eee4;text-align:center;font:500 13px "DM Mono",monospace;letter-spacing:-.08em}.opponent .clock{background:#35473a;color:#f6f6ed}.board-zone{position:relative;display:grid;grid-template-columns:25px minmax(0,1fr);width:100%;filter:drop-shadow(0 12px 16px #17251930)}.evaluation-bar{position:relative;overflow:hidden;background:#28372e;border-radius:7px 0 0 7px}.evaluation-bar>div{position:absolute;bottom:0;width:100%;height:50%;background:#f6f0e3;transition:height .42s}.evaluation-bar output{position:absolute;z-index:1;left:7px;bottom:10px;color:#fff;mix-blend-mode:difference;font:8px "DM Mono";writing-mode:vertical-rl;transform:rotate(180deg)}.chessboard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;overflow:hidden;border-radius:0 7px 7px 0;box-shadow:inset 0 0 0 1px #33402e2e;user-select:none;touch-action:manipulation}.square{position:relative;display:block;min-width:0;min-height:0;padding:0;overflow:hidden;border-radius:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.square.light{background:var(--board-light)}.square.dark{background:var(--board-dark)}.square:hover:after{content:"";position:absolute;inset:0;background:#fff9c526;pointer-events:none}.square.selected{box-shadow:inset 0 0 0 4px #e7c756;z-index:2}.square.last-from,.square.last-to{background-image:linear-gradient(#dce56c90,#dce56c90)}.square.legal:before{content:"";position:absolute;z-index:2;left:50%;top:50%;width:20%;aspect-ratio:1;border-radius:50%;background:#2c48236b;transform:translate(-50%,-50%);pointer-events:none}.square.legal.capture:before{width:88%;background:transparent;border:5px solid #314c2e8a}.piece{position:absolute;z-index:1;left:4%;top:4%;width:92%;height:92%;object-fit:contain;pointer-events:none;filter:drop-shadow(1px 2px 1px #392c1d58);transform:translateY(-1%);transition:transform .13s,filter .13s}.square:hover .piece{transform:translateY(-3%) scale(1.025);filter:drop-shadow(2px 3px 2px #392c1d69)}.rank,.file{position:absolute;z-index:3;font:700 9px "DM Mono",monospace;pointer-events:none}.rank{top:4px;left:5px}.file{right:4px;bottom:3px}.light .rank,.light .file{color:#6c8d50}.dark .rank,.dark .file{color:#e8d5b2}.sound-button{position:absolute;right:10px;bottom:10px;z-index:4;width:26px;height:26px;border-radius:50%;background:#29392ad9;color:#f4efdf;font-size:12px}.board-toolbar{display:flex;align-items:center;height:39px;gap:4px}.tool-button{padding:6px 7px;border-radius:6px;color:#789079;background:transparent;font-size:10px;font-weight:600}.tool-button:hover{background:#eaf0e4;color:#405b3e}.tool-button.muted{color:#b18479}.toolbar-spacer{flex:1}
+.side-stack{display:grid;gap:13px}.bot-card{position:relative;overflow:hidden;display:grid;grid-template-columns:67px 1fr;gap:10px;padding:13px;border:1px solid #d7e2cf;border-radius:15px;background:linear-gradient(125deg,#eef5e8,#f8f8ef);box-shadow:0 10px 23px #26422718}.bot-card:after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;right:-54px;top:-67px;background:#c6dda955}.bot-portrait{position:relative;z-index:1;width:62px;height:62px;border-radius:14px;overflow:hidden;background:#d4e6c6}.bot-portrait img{display:block;width:100%;height:100%}.bot-copy{position:relative;z-index:1;min-width:0}.bot-copy p{margin:2px 0 2px;color:#7d9967;font:600 8px "DM Mono";letter-spacing:.09em}.bot-copy h2{font-size:23px;line-height:1}.bot-copy h2 span{color:#d8a652;font-family:"DM Sans";font-size:13px}.bot-copy small{display:block;margin-top:6px;color:#738174;font-size:9px}.bot-levels{grid-column:1/-1;position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-top:2px}.bot-levels button{padding:7px 4px;border:1px solid #dae5d3;border-radius:6px;color:#718071;background:#ffffff85;font-size:9px;font-weight:700}.bot-levels button.selected{color:#fff;background:#739354;border-color:#739354}.insight-card{display:flex;flex-direction:column;min-height:523px;overflow:hidden;border:1px solid #d9dfd3;border-radius:15px;background:#fbfaf5;box-shadow:var(--shadow)}.panel-tabs{height:52px;display:flex;gap:22px;padding:0 17px;border-bottom:1px solid #e4e8df}.panel-tab{position:relative;background:transparent;color:#8a9689;font-size:11px;font-weight:700}.panel-tab.active{color:#355238}.panel-tab.active:after{content:"";position:absolute;right:0;bottom:0;left:0;height:2px;background:#7fa55b}.panel-tab span{padding:2px 5px;border-radius:4px;background:#e8eee4;color:#81917e;font:8px "DM Mono"}.panel-content{flex:1;padding:17px}.engine-head{display:flex;align-items:center;justify-content:space-between}.engine-identity{display:flex;align-items:center;gap:9px}.engine-orb{position:relative;display:grid;place-items:center;width:29px;height:29px;border-radius:9px;color:#d69f45;background:#f6ead0;font-size:14px}.engine-orb i{position:absolute;right:-2px;bottom:-2px;width:8px;height:8px;border:2px solid #fbfaf5;border-radius:50%;background:#83aa5f}.engine-identity strong{display:block;font-size:11px}.engine-identity small{display:block;margin-top:3px;color:#849083;font-size:9px}.switch{width:38px;height:22px;padding:3px;border-radius:13px;background:#bac5b4}.switch i{display:block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #20352155;transition:.2s}.switch.on{background:#7fa45a}.switch.on i{transform:translateX(16px)}.line-card{margin-top:16px;padding:12px;border:1px solid #e1e7dc;border-radius:9px;background:#f4f7f0}.line-top,.line-footer,.section-label{display:flex;align-items:center;justify-content:space-between}.line-top span,.line-top strong,.section-label span,.moves-heading span{color:#849082;font:600 8px "DM Mono";letter-spacing:.08em}.line-top strong{color:#67904e}.pv-line{min-height:41px;margin:8px 0;color:#3d4b3e;font:500 11px "DM Mono";line-height:1.8;overflow-wrap:anywhere}.line-footer{color:#7c887d;font-size:9px}.live-tag{color:#769d55;font:600 8px "DM Mono"}.live-tag i{display:inline-block;width:5px;height:5px;margin-right:4px;border-radius:50%;background:currentColor;box-shadow:0 0 5px currentColor}.evaluation-card{padding:17px 0;border-bottom:1px solid #e3e8e0}.section-label{margin-bottom:10px}.section-label #evalCaption{color:#667c5d}.eval-scale{position:relative;height:7px;overflow:hidden;border-radius:4px;background:#405241}.white-half{position:absolute;top:0;bottom:0;left:0;width:51%;background:#e8e4da;transition:width .4s}.scale-zero{position:absolute;top:-4px;left:50%;width:2px;height:15px;background:#d97861}.eval-numbers{display:flex;align-items:end;justify-content:space-between;margin-top:9px}.eval-numbers strong{font:600 22px "DM Mono";letter-spacing:-.12em}.eval-numbers small{color:#849082;font-size:9px}.depth-control{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:15px 0}.depth-control strong{display:block;font-size:10px}.depth-control small{display:block;margin-top:4px;color:#879286;font-size:8px}.depth-buttons{display:flex;gap:3px;padding:3px;border-radius:6px;background:#edf1e9}.depth-buttons button{padding:5px 6px;border-radius:4px;color:#819081;background:transparent;font:500 9px "DM Mono"}.depth-buttons button.selected{color:#fff;background:#769656}.review-callout{display:grid;grid-template-columns:30px 1fr 18px;align-items:center;gap:8px;padding:10px;border-radius:9px;background:#edf4e8}.review-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;color:#668e49;background:#dceccc;font:600 22px Georgia}.review-callout strong{font-size:10px}.review-callout p{margin:3px 0 0;color:#728170;font-size:8px;line-height:1.4}.review-callout button{padding:0;color:#638b46;background:transparent;font-size:17px}.moves-panel{min-height:0}.moves-heading{display:flex;justify-content:space-between;align-items:center}.moves-heading button{padding:0;color:#6f9454;background:transparent;font-size:9px;font-weight:700}.move-list{max-height:340px;margin-top:12px;padding-right:2px;overflow:auto}.move-row{display:grid;grid-template-columns:31px 1fr 1fr;align-items:center;min-height:33px;border-bottom:1px solid #edf0ea;font:500 10px "DM Mono"}.move-number{color:#98a398}.move-san{padding:5px 6px;border-radius:4px;color:#526052;background:transparent;text-align:left}.move-san:hover,.move-san.active{background:#e8f0e3;color:#325333}.empty-moves{color:#899488;font-size:10px}.panel-bottom{display:flex;align-items:center;gap:6px;min-height:47px;padding:0 14px;border-top:1px solid #e5e9e1}.panel-bottom button{min-width:27px;height:25px;border-radius:5px;color:#789078;background:#eaf0e5;font-size:12px}.panel-bottom #reviewStatus{margin-left:3px;color:#829082;font:600 8px "DM Mono";letter-spacing:.07em}.panel-bottom .copy-fen{width:auto;margin-left:auto;padding:0 7px;font-size:8px;font-weight:700}
+.feature-strip{max-width:1160px;margin:20px auto 0;display:grid;grid-template-columns:repeat(3,1fr);overflow:hidden;border:1px solid #d9e0d5;border-radius:14px;background:#ffffffb8;box-shadow:0 8px 18px #253e2513}.feature-strip article{display:flex;align-items:center;gap:10px;padding:14px 15px;border-right:1px solid #e2e8de}.feature-strip article:last-child{border:0}.feature-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:8px;font:18px Georgia}.rose{color:#c8705f;background:#f5e3df}.yellow{color:#ae8442;background:#f8eed9}.blue{color:#5a89a7;background:#e4eef3}.feature-strip p{display:grid;min-width:0;margin:0}.feature-strip strong{font-size:10px}.feature-strip small{margin-top:2px;color:#849083;font-size:8px}.feature-strip button{margin-left:auto;padding:0;color:#719255;background:transparent;white-space:nowrap;font-size:9px;font-weight:700}
+.modal-backdrop,.promotion-modal{position:fixed;z-index:30;inset:0;display:grid;place-items:center;padding:20px;background:#142217a8;backdrop-filter:blur(8px)}.online-modal{position:relative;width:min(100%,415px);padding:30px;border:1px solid #dce7d5;border-radius:17px;background:#fbfaf5;box-shadow:0 25px 70px #0d1b1080}.modal-close{position:absolute;top:10px;right:14px;color:#768375;background:transparent;font-size:25px}.modal-mark{width:34px;height:37px;margin-bottom:12px}.online-modal h2{font-size:32px}.modal-copy{margin:12px 0 21px;color:#718071;font-size:12px;line-height:1.55}.room-label{display:block;margin-bottom:6px;color:#839083;font:600 8px "DM Mono";letter-spacing:.1em}.room-entry{display:flex;height:47px;overflow:hidden;border:1px solid #dce4d7;border-radius:8px;background:#f4f7f0}.room-entry input{flex:1;min-width:0;padding:0 13px;border:0;outline:0;color:#385039;background:transparent;text-transform:uppercase;font:500 13px "DM Mono";letter-spacing:.1em}.room-entry input::placeholder{color:#aab4a7}.room-entry button{width:48px;color:#688c4c;background:#e6efdf;font-size:18px}.modal-cta{width:100%;margin-top:11px}.modal-cta span{float:right;font-size:16px}.modal-note{margin:13px 0 0;color:#859184;font-size:8px;line-height:1.5}.promotion-box{min-width:250px;padding:18px;border:1px solid #d7e1cf;border-radius:12px;background:#fbfaf5;box-shadow:var(--shadow)}.promotion-box p{margin:0 0 12px;color:#667566;text-align:center;font-size:11px}.promotion-box>div{display:flex;justify-content:center;gap:6px}.promotion-choice{display:grid;place-items:center;width:48px;height:48px;border-radius:7px;background:#769656}.promotion-choice img{width:90%;height:90%;object-fit:contain;filter:drop-shadow(1px 2px 1px #29321e70)}.toast{position:fixed;z-index:50;bottom:25px;left:50%;padding:11px 15px;border-radius:8px;color:#f7fbf2;background:#314a33;box-shadow:0 10px 25px #172b1c50;font-size:10px;font-weight:700;transform:translateX(-50%);animation:toastIn .2s ease}@keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}}
+@media(max-width:1220px){.app-main{padding-right:30px;padding-left:30px}.arena-layout{grid-template-columns:minmax(470px,710px) 330px;gap:15px}.game-card{padding:12px}.feature-strip article{padding:12px 11px}.feature-strip button{display:none}}
+@media(max-width:1080px){.sidebar{width:202px}.app-main{margin-left:202px}.arena-layout{grid-template-columns:minmax(450px,720px);max-width:720px}.side-stack{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.insight-card{min-height:0}.feature-strip{grid-template-columns:1fr}.feature-strip article{border-right:0;border-bottom:1px solid #e2e8de}.feature-strip article:last-child{border-bottom:0}.feature-strip button{display:block}.bot-card{min-height:155px}.game-tabs{max-width:720px}.welcome-bar{max-width:720px}}
+@media(max-width:760px){.sidebar{position:sticky;top:0;width:100%;height:61px;padding:0 14px;display:flex;flex-direction:row;align-items:center;box-shadow:0 3px 12px #10201533}.brand{margin:0 17px 0 0;font-size:18px}.brand img{width:27px;height:30px}.sidebar nav{display:flex;gap:2px}.nav-link{padding:9px 8px;font-size:0}.nav-icon{font-size:18px}.sidebar-spacer,.sidebar-puzzle,.online-dot{display:none}.sidebar-footer{margin-left:auto;padding:0;border:0}.app-main{margin:0;padding:25px 13px 30px}.welcome-bar{align-items:flex-start;margin-bottom:17px}.welcome-actions .online-button{width:44px;padding:0;font-size:0}.online-button span{margin:0}.icon-button{width:39px;height:42px}.game-tabs{overflow:auto;margin-bottom:14px;padding-bottom:1px}.game-tab{flex:0 0 180px}.arena-layout{display:block}.game-card{max-width:720px;margin:auto;padding:9px;border-radius:12px}.game-card-top{height:20px;margin-bottom:3px}.player-row{height:43px}.avatar{width:30px;height:30px;flex-basis:30px}.avatar-opponent img{width:31px;height:31px}.player-details strong{font-size:10px}.player-details span{font-size:8px}.player-streak,.turn-indicator{display:none}.clock{min-width:51px;padding:7px 5px;font-size:11px}.board-zone{grid-template-columns:18px minmax(0,1fr)}.evaluation-bar output{left:4px;font-size:7px}.rank,.file{font-size:8px}.sound-button{right:7px;bottom:7px;width:23px;height:23px}.board-toolbar{height:33px}.tool-button{padding:5px;font-size:10px}.tool-button span{display:none}.side-stack{grid-template-columns:1fr;margin:13px auto 0;max-width:720px}.bot-card{min-height:0;grid-template-columns:60px 1fr}.bot-portrait{width:57px;height:57px}.insight-card{min-height:0}.feature-strip{margin-top:13px}.feature-strip article{padding:13px}.feature-strip button{display:block}.panel-content{padding:16px}.move-list{max-height:240px}h1{font-size:31px}}
+@media(max-width:390px){.brand span{display:none}.brand{margin-right:8px}.nav-link{padding:9px 6px}.app-main{padding-right:9px;padding-left:9px}.welcome-actions{gap:6px}.game-tab{flex-basis:171px}.piece{width:96%;height:96%}.player-details{max-width:130px}.bot-levels button{font-size:8px}}
+
+/* ===== Correcciones v1.1 ===== */
+.square:focus-visible{outline:3px solid #2f6bd7;outline-offset:-3px;z-index:5}
+.square.check{background-image:radial-gradient(circle at 50% 50%,#e5483a 0,#e5483acc 30%,#e5483a00 72%)}
+.square.dragging-origin .piece{opacity:.35}
+.drag-ghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-58%) scale(1.12);filter:drop-shadow(3px 6px 5px #1a261c66)}
+.evaluation-bar.flipped>div{top:0;bottom:auto}
+.evaluation-bar>div{transition:height .42s,top .42s}
+.board-zone.game-over .chessboard{filter:saturate(.75)}
+.result-banner{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);min-width:220px;padding:18px 24px;border-radius:14px;text-align:center;color:#f7fbf2;background:#23342ae8;box-shadow:0 18px 40px #0d1b1060;backdrop-filter:blur(4px)}
+.result-banner strong{display:block;font:700 22px Fraunces,Georgia,serif;letter-spacing:-.04em}
+.result-banner span{display:block;margin-top:5px;color:#cfdcc6;font-size:12px}
+.result-banner button{margin-top:13px;padding:9px 15px;border-radius:8px;color:#fff;background:#7fa45a;font-weight:700;font-size:12px}
+.clock.low{background:#dc725e!important;color:#fff!important}
+.clock.active{box-shadow:0 0 0 2px #82a85b}
+/* Legibilidad: ningún texto de interfaz por debajo de 10-11 px */
+.game-label,.rank,.file,.line-top span,.line-top strong,.section-label span,.moves-heading span,.room-label,.bot-copy p,.live-tag,.panel-tab span,.panel-bottom #reviewStatus,.player-streak span{font-size:10px!important}
+.game-tab small,.player-details span,.bot-copy small,.engine-identity small,.line-footer,.depth-control small,.eval-numbers small,.feature-strip small,.sidebar-puzzle small,.review-callout p,.modal-note,.empty-moves,.depth-buttons button,.bot-levels button,.tool-button,.moves-heading button,.panel-bottom .copy-fen{font-size:11px!important}
+.online-dot{font-size:10px!important}.evaluation-bar output{font-size:10px!important}
+@media(max-width:760px){.evaluation-bar output{font-size:9px!important}.tool-button span{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.chessboard{touch-action:none}.undo-disabled,.tool-button:disabled{cursor:not-allowed}.mini-tool:disabled{opacity:.5;cursor:default}
+@media(max-width:760px){.player-row .clock{margin-left:auto}}
+
+
+/* NovaChess 1.2 — revisión visual, microinteracciones y jerarquía */
+:root{--review-violet:#7667a8;--review-cream:#fffdf8;--review-glow:#dce9c9}
+button{transition:transform .18s ease,box-shadow .22s ease,background .22s ease,color .22s ease}
+button:not(:disabled):active{transform:translateY(1px) scale(.985)}
+.nav-link:hover,.tool-button:hover,.mini-tool:hover,.icon-button:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.game-card,.bot-card,.insight-card,.feature-strip article{animation:card-rise .65s cubic-bezier(.2,.7,.2,1) both}
+.side-stack{animation-delay:.08s}
+.feature-strip article:nth-child(2){animation-delay:.1s}.feature-strip article:nth-child(3){animation-delay:.18s}
+@keyframes card-rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes soft-pulse{0%,100%{box-shadow:0 0 0 0 #b8d77b00}50%{box-shadow:0 0 0 7px #b8d77b22}}
+.square .piece{transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s}
+.square:hover .piece{transform:scale(1.055)}
+.square.last-to{animation:square-arrive .42s ease}
+@keyframes square-arrive{0%{box-shadow:inset 0 0 0 0 #f7d56a}45%{box-shadow:inset 0 0 0 5px #f7d56a99}100%{box-shadow:inset 0 0 0 0 #f7d56a00}}
+.insight-card{overflow:hidden;border:1px solid #e3e8dc;box-shadow:0 15px 38px #243a2910}
+.panel-tab{transition:color .2s,background .2s}
+.panel-tab.active{border-radius:8px 8px 0 0}
+.moves-panel{background:linear-gradient(180deg,#fffefa,#f8f7ef)}
+.review-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0 17px;overflow:hidden}
+.review-kicker{margin:0 0 7px;color:#8b9b78;font:600 9px "DM Mono";letter-spacing:.14em}
+.review-hero h3{margin:0;color:#25352a;font:700 clamp(20px,3vw,25px) Fraunces,Georgia,serif;letter-spacing:-.045em}
+.review-hero h3 em{color:#789653;font-style:italic}
+.review-subtitle{max-width:245px;margin:7px 0 0;color:#879187;font-size:11px;line-height:1.55}
+.review-orbit{position:relative;display:grid;place-items:center;flex:0 0 65px;width:65px;height:65px;border:1px solid #dfe8d4;border-radius:22px;color:#77945c;background:radial-gradient(circle at 35% 25%,#fff,#edf3e6);font-size:29px;transform:rotate(-7deg)}
+.review-orbit:before,.review-orbit:after{position:absolute;content:"";inset:7px;border:1px dashed #cbd9bd;border-radius:50%;animation:orbit-spin 18s linear infinite}
+.review-orbit:after{inset:-5px;border-color:#e4c990;animation-direction:reverse;animation-duration:26s}
+.review-orbit i{position:absolute;right:5px;top:7px;width:7px;height:7px;border-radius:50%;background:#e2b765;box-shadow:0 0 0 4px #e2b76525}
+@keyframes orbit-spin{to{transform:rotate(360deg)}}
+.review-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
+.review-stats>div{display:flex;flex-direction:column;gap:4px;padding:11px 12px;border:1px solid #e6eadf;border-radius:10px;background:#f7f8f2}
+.review-stats strong{color:#344b35;font:700 21px "DM Mono";letter-spacing:-.07em}
+.review-stats span{color:#929d8c;font:600 8px "DM Mono";letter-spacing:.1em}
+.moves-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 10px;border-bottom:1px solid #e8ebdf}
+.moves-heading button{padding:7px 9px;border-radius:7px;color:#66834e;background:#edf3e6;font-weight:700}
+.move-legend{display:flex;flex-wrap:wrap;gap:6px;padding:11px 0}
+.legend-chip{padding:5px 7px;border-radius:6px;color:#7a8778;background:#f0f2eb;font:600 9px "DM Mono"}
+.legend-chip.tactical{color:#9a7534;background:#fbf1d9}.legend-chip.check{color:#a75f50;background:#faeae5}.legend-chip.capture{color:#647e9c;background:#eaf0f6}
+.move-list{display:grid;gap:5px;max-height:340px;padding:2px 2px 8px;overflow:auto;scrollbar-width:thin;scrollbar-color:#d6dfcd transparent}
+.move-row{display:grid;grid-template-columns:27px minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:5px;padding:2px 0}
+.move-number{display:grid;place-items:center;color:#a0a99b;font:10px "DM Mono"}
+.move-san.move-visual{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:9px 10px;border:1px solid #e8ebdf;border-radius:9px;text-align:left;background:#fffefa}
+.move-san.move-visual:hover{border-color:#b7cba4;background:#f7faef;transform:translateY(-1px)}
+.move-san.move-visual.active{border-color:#89a96b;background:#eef5e5;box-shadow:0 0 0 2px #8eae6c22}
+.move-notation{color:#344237;font:700 14px "DM Mono"}
+.move-classification{display:flex;align-items:center;gap:5px;color:#879185;font-size:9px;white-space:nowrap}
+.move-classification i{display:grid;place-items:center;width:15px;height:15px;border-radius:5px;color:#758b5d;background:#edf2e6;font-style:normal;font-size:10px}
+.move-visual.check .move-classification,.move-visual.mate .move-classification{color:#b16a55}
+.move-visual.check .move-classification i,.move-visual.mate .move-classification i{color:#b35f4e;background:#faeae5}
+.move-visual.capture .move-classification{color:#6986a1}
+.move-visual.capture .move-classification i{color:#6986a1;background:#eaf0f6}
+.move-visual.castle .move-classification,.move-visual.promotion .move-classification{color:#9b7a3d}
+.move-visual.castle .move-classification i,.move-visual.promotion .move-classification i{color:#9b7a3d;background:#f8f0dd}
+.empty-review{display:grid;justify-items:center;gap:7px;padding:27px 14px;text-align:center;border:1px dashed #dce4d4;border-radius:12px;background:#fafbf6}
+.empty-review>span{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;color:#829b68;background:#edf3e6;font-size:21px}
+.empty-review strong{color:#465744;font:600 14px Fraunces,Georgia,serif}
+.empty-review p{max-width:225px;margin:0;color:#929b8f;font-size:10px;line-height:1.5}
+.panel-bottom{border-top:1px solid #e8ebdf}
+@media(max-width:760px){.review-orbit{flex-basis:54px;width:54px;height:54px;font-size:24px}.review-stats>div{padding:9px}.move-san.move-visual{padding:8px}.move-notation{font-size:12px}.move-classification{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.game-card,.bot-card,.insight-card,.feature-strip article,.review-orbit:before,.review-orbit:after,.square.last-to{animation:none!important}}
+
+
+/* Sistema de valoración de jugadas */
+.rating-guide {
+  margin: 18px 0 14px;
+  padding: 16px;
+  border: 1px solid var(--line, rgba(120,130,120,.16));
+  border-radius: 16px;
+  background: rgba(255,255,255,.62);
+  animation: rating-in .45s ease both;
+}
+.rating-guide-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px; }
+.rating-guide-head strong { display:block; font-size:13px; letter-spacing:-.01em; }
+.rating-guide-head small { display:block; margin-top:4px; color:var(--muted, #858b83); font-size:11px; }
+.rating-pulse { color:#81877e; font:500 9px 'DM Mono',monospace; letter-spacing:.08em; }
+.rating-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.rating-chip { display:flex; align-items:center; gap:7px; min-height:34px; padding:7px 9px; border-radius:10px; background:#f3f5f1; color:#4b554d; font-size:10px; font-weight:650; transition:transform .2s ease, box-shadow .2s ease; }
+.rating-chip:hover { transform:translateY(-2px); box-shadow:0 5px 14px #1e352014; }
+.rating-chip b { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; color:white; font-size:11px; }
+.rating-chip.brilliant b { background:#16b98b; }.rating-chip.great b { background:#3c91e8; }
+.rating-chip.best b { background:#64b94e; }.rating-chip.book b { background:#b9854d; }
+.rating-chip.blunder b { background:#d94b50; }.rating-chip.mistake b { background:#e5ae38; }
+.rating-note { margin:12px 0 0; color:#92988f; font-size:10px; line-height:1.55; }
+.move-rating { max-width:108px; min-width:0; align-self:center; padding:5px 6px; border:1px solid rgba(120,130,120,.2); border-radius:8px; background:#fff; color:#7b837a; font:600 9px 'DM Sans',sans-serif; cursor:pointer; transition:all .2s ease; }
+.move-rating.brilliant { color:#07845f; border-color:#8dd9c2; background:#e8faf4; }
+.move-rating.great { color:#2475c8; border-color:#a9d0f4; background:#edf6ff; }
+.move-rating.best { color:#448e34; border-color:#b9dfa9; background:#f0faeb; }
+.move-rating.book { color:#98662e; border-color:#e4c69f; background:#fff7e9; }
+.move-rating.blunder { color:#c53d42; border-color:#efb0b2; background:#fff0f0; }
+.move-rating.mistake { color:#a7790d; border-color:#f0d78b; background:#fff9e6; }
+.move-row { animation: rating-in .3s ease both; }
+.square, .tool-button, .nav-link, .game-tab, .mini-tool { transition:transform .18s ease, background .2s ease, box-shadow .2s ease; }
+.tool-button:hover:not(:disabled), .mini-tool:hover:not(:disabled) { transform:translateY(-1px); }
+@keyframes rating-in { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+@media (max-width:560px) {
+  .rating-guide { padding:12px; }
+  .rating-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .move-rating { max-width:88px; font-size:8px; }
+}
+
+/* Nova Review: análisis automático y panel de rendimiento */
+.auto-review{background:linear-gradient(145deg,#fffefa,#f1f6eb);border-color:#dfe8d7}
+.review-score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.review-score-grid article{display:flex;flex-direction:column;gap:4px;padding:11px 9px;border:1px solid #e5ebdf;border-radius:11px;background:#fff}
+.review-score-grid article>span{color:#879383;font:600 8px 'DM Mono';letter-spacing:.07em}
+.review-score-grid article>strong{color:#38543a;font:700 clamp(19px,3vw,25px) 'DM Mono';letter-spacing:-.06em}
+.review-score-grid article>small{color:#899487;font-size:9px}
+.review-counts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.review-counts span{padding:6px 8px;border-radius:7px;background:#f0f3ed;color:#6c796a;font-size:9px}
+.review-counts .best{color:#4f8d45;background:#eaf4e5}.review-counts .inaccuracy{color:#a77c28;background:#fbf2dc}.review-counts .mistake{color:#bd7937;background:#fbecdf}.review-counts .blunder{color:#c04c50;background:#fae8e7}
+.rating-note{color:#8b9587;font-size:10px;line-height:1.5}
+.disclaimer{margin-bottom:0;font-size:9px}
+.review-progress-track{height:5px;margin-top:12px;overflow:hidden;border-radius:99px;background:#e7ecdf}
+.review-progress-track i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#83a95d,#42a783);transition:width .25s ease}
+.review-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;color:#879283;font-size:9px}
+.review-progress-meta button{padding:8px 11px;border-radius:8px;color:#fff;background:#557a48;font-size:10px;font-weight:700;box-shadow:0 5px 12px #557a4820}
+.review-progress-meta button:disabled{opacity:.55;cursor:wait}
+.automatic-rating{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:6px;color:#859083;background:#f1f3ef;font-size:9px;font-weight:700}
+.automatic-rating.best,.automatic-rating.excellent{color:#4e8d49;background:#eaf4e5}.automatic-rating.good{color:#648b69;background:#edf4ed}.automatic-rating.inaccuracy{color:#a47b2c;background:#fbf2dc}.automatic-rating.mistake{color:#b97837;background:#fbecdf}.automatic-rating.blunder{color:#bd4d50;background:#fae8e7}.automatic-rating.pending{color:#92998f;background:#f2f3ef}
+.move-san.move-visual{gap:5px}
+@media(max-width:440px){.review-score-grid{gap:5px}.review-score-grid article{padding:9px 6px}.review-score-grid article>span{font-size:7px}.review-progress-meta{align-items:flex-start;flex-direction:column}}
+
+.move-row{grid-template-columns:27px minmax(0,1fr) minmax(0,1fr)}.move-row .move-san{grid-column:auto}.move-row .move-empty{min-width:0}
+
+/* Chess.com-inspired Nova Game Review: compact, icon-led and responsive */
+.chess-review{margin-top:16px;padding:0!important;overflow:hidden;border:1px solid #393632!important;border-radius:14px!important;color:#f6f5f1;background:#292825!important;box-shadow:0 12px 30px #17171318}
+.chess-review .chess-review-head{display:flex;align-items:center;justify-content:space-between;padding:18px 17px 14px;border-bottom:1px solid #403d38}
+.chess-review .review-kicker{display:block;margin:0 0 5px;color:#a8b99a;font:700 8px 'DM Mono';letter-spacing:.14em}
+.chess-review-head h3{margin:0;color:#fff;font-size:19px;letter-spacing:-.04em}
+.chess-review-head p{margin:4px 0 0;color:#aaa69e;font-size:10px}
+.review-live-mark{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;color:#e8f4dc;background:#719e4d;font-size:22px;box-shadow:0 0 0 5px #719e4d20}
+.review-column-head{display:grid;grid-template-columns:minmax(0,1fr) 32px 42px 32px;align-items:center;padding:11px 17px 5px;color:#89877f;font:700 8px 'DM Mono';letter-spacing:.1em}
+.review-column-head span:first-child{text-align:left}.review-column-head span:nth-child(2),.review-column-head span:last-child{text-align:center}
+.review-rating-table{padding:0 14px 12px}
+.review-rating-row{display:grid;grid-template-columns:minmax(0,1fr) 32px 42px 32px;align-items:center;min-height:42px;gap:5px;animation:review-row-in .28s ease both}
+.review-rating-row>b{font:700 20px 'DM Mono';font-variant-numeric:tabular-nums;color:var(--rating-color);text-align:center}
+.review-rating-row>b:first-child{grid-column:2;grid-row:1}.review-rating-row>b:last-child{grid-column:4;grid-row:1;text-align:center}
+.review-rating-row>strong{grid-column:1;grid-row:1;align-self:center;justify-self:start;position:static;transform:none;width:auto;padding:0;color:#f4f2ed;font-size:11px;font-weight:650;pointer-events:none}
+.review-rating-row{position:relative}
+.review-rating-row .review-symbol{grid-column:3;grid-row:1;z-index:1;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#fff;background:var(--rating-color);font-size:20px;font-weight:800;box-shadow:0 2px 0 #0002}
+.review-rating-row.brilliant{--rating-color:#22c9a6}.review-rating-row.great{--rating-color:#79a9d2}.review-rating-row.best{--rating-color:#86bd51}.review-rating-row.excellent{--rating-color:#79b74d}.review-rating-row.good{--rating-color:#a1bd78}.review-rating-row.book{--rating-color:#d6a77d}.review-rating-row.inaccuracy{--rating-color:#e4bd36}.review-rating-row.mistake{--rating-color:#e99a4e}.review-rating-row.miss{--rating-color:#e87870}.review-rating-row.blunder{--rating-color:#e94b42}
+.review-rating-row.excellent .review-symbol{font-size:15px}.review-rating-row.book .review-symbol{font-size:23px}.review-rating-row.inaccuracy .review-symbol,.review-rating-row.blunder .review-symbol{font-size:14px}
+.review-performance{padding:15px 16px 13px;border-top:1px solid #403d38;background:#242320}
+.review-performance-title{margin-bottom:11px;color:#aaa69e;font:700 8px 'DM Mono';letter-spacing:.11em}
+.review-rating-boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.review-rating-boxes>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:12px;border:1px solid #494640;border-radius:9px;background:#35332f}
+.review-rating-boxes small{color:#aaa69e;font:600 7px 'DM Mono';letter-spacing:.04em}
+.review-rating-boxes strong{color:#fff;font:800 25px 'DM Mono';font-variant-numeric:tabular-nums}
+.review-rating-boxes span{color:#a7b69a;font-size:9px}
+.review-phase-row{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:8px;margin-top:12px;color:#c5c0b7;font-size:9px}
+.review-phase-row b{color:#91bd64;font:700 12px 'DM Mono'}
+.review-overall-line{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #403d38;color:#c7c2b9;font-size:10px}
+.review-overall-line strong{color:#8fca5c;font:800 18px 'DM Mono'}
+.chess-review #reviewSummary{margin:12px 16px 0;color:#b9b5ad;font-size:9px}
+.chess-review .review-progress-track{margin:10px 16px 0;background:#49463f}
+.chess-review .review-progress-track i{background:linear-gradient(90deg,#8fc65b,#28c7a2)}
+.chess-review .review-progress-meta{margin:7px 16px 0;color:#aaa69e;font-size:8px}
+.chess-review .review-start-button{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 32px);min-height:48px;margin:14px 16px 12px;border-radius:10px;color:#fff;background:linear-gradient(180deg,#8abd50,#76a841);box-shadow:0 4px 0 #527b31,0 8px 18px #0002;font-size:16px;font-weight:800;letter-spacing:-.02em;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.chess-review .review-start-button:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 5px 0 #527b31,0 11px 20px #0003}
+.chess-review .review-start-button:active{transform:translateY(2px);box-shadow:0 2px 0 #527b31}
+.chess-review .review-start-button:disabled{opacity:.65;cursor:progress}
+.chess-review .review-start-button span{font-size:12px}
+.chess-review .disclaimer{margin:0 16px 14px;color:#8f8b83;font-size:8px}
+@keyframes review-row-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:440px){.review-column-head{grid-template-columns:minmax(0,1fr) 28px 38px 28px}.review-rating-row{min-height:39px;grid-template-columns:minmax(0,1fr) 28px 38px 28px;gap:3px}.review-rating-row .review-symbol{width:31px;height:31px;font-size:18px}.review-rating-row>strong{padding:0;font-size:10px}.review-rating-row>b{font-size:18px}.review-rating-boxes>div{padding:9px}.review-rating-boxes strong{font-size:21px}.review-phase-row{gap:5px;font-size:8px}}
+@media(prefers-reduced-motion:reduce){.review-rating-row{animation:none!important}.chess-review .review-start-button{transition:none!important}}
+
+
+/* NovaChess Review — refined editorial layout */
+.chess-review{
+  --review-ink:#26342b;--review-muted:#7d897d;--review-line:#e4e9df;
+  margin-top:18px!important;padding:0!important;overflow:hidden;
+  color:var(--review-ink)!important;background:#fffefa!important;
+  border:1px solid #dfe5d9!important;border-radius:17px!important;
+  box-shadow:0 12px 30px rgba(37,54,39,.07)!important;
+}
+.chess-review .chess-review-head{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:20px 20px 17px;border-bottom:1px solid var(--review-line);
+  background:linear-gradient(115deg,#fbfcf7 0%,#f1f6eb 100%);
+}
+.chess-review .review-kicker{display:block;margin:0 0 6px;color:#7e9669;font:700 8px "DM Mono",monospace;letter-spacing:.13em}
+.chess-review-head h3{margin:0;color:#26342b;font:700 22px Fraunces,Georgia,serif;letter-spacing:-.045em}
+.chess-review-head h3 em{color:#719353;font-style:normal}
+.chess-review-head p{margin:5px 0 0;color:#7f8a7e;font-size:10px;line-height:1.45}
+.review-live-mark{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border:1px solid #dce8d1;border-radius:14px;color:#66894b;background:#e8f1df;font:25px Georgia;box-shadow:none}
+.review-intro{display:flex;align-items:flex-start;gap:10px;margin:14px 16px 18px;padding:11px 12px;border:1px solid #e6eddf;border-radius:10px;background:#f6f9f2}
+.review-intro-icon{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:7px;color:#66894b;background:#e7f0dd;font-size:13px}
+.review-intro p{margin:2px 0 0;color:#61705f;font-size:10px;line-height:1.55}
+.review-section-heading{display:flex;align-items:end;justify-content:space-between;gap:10px;padding:0 17px 11px}
+.review-section-heading h4{margin:0;color:#2d3b30;font:700 16px Fraunces,Georgia,serif;letter-spacing:-.025em}
+.review-count-hint{padding:5px 8px;border:1px solid #e5e9e1;border-radius:6px;color:#879184;background:#fff;font-size:8px}
+.review-column-head{display:grid;grid-template-columns:minmax(0,1fr) 35px 36px 35px;align-items:center;gap:7px;padding:9px 16px;color:#a0a89c;background:#f7f8f4;border-top:1px solid #edf0e9;border-bottom:1px solid #edf0e9;font:700 7px "DM Mono",monospace;letter-spacing:.09em}
+.review-column-head span:nth-child(2),.review-column-head span:last-child{text-align:center}
+.review-rating-table{padding:3px 12px 9px}
+.review-rating-row{
+  --rating-color:#8ba77b;display:grid;grid-template-columns:minmax(0,1fr) 35px 36px 35px;
+  align-items:center;gap:7px;min-height:48px;padding:5px 4px;
+  border-bottom:1px solid #f0f2ed;animation:review-row-in .24s ease both;
+}
+.review-rating-row:last-child{border-bottom:0}
+.review-rating-row>strong{display:flex;flex-direction:column;gap:2px;min-width:0;color:#354235;font-size:10px;font-weight:700}
+.review-rating-row>strong small{color:#9aa396;font-size:8px;font-weight:500}
+.review-rating-row>b{color:var(--rating-color);text-align:center;font:700 14px "DM Mono",monospace;font-variant-numeric:tabular-nums}
+.review-rating-row .review-symbol{display:grid;place-items:center;width:30px;height:30px;margin:auto;border:1px solid color-mix(in srgb,var(--rating-color) 20%,white);border-radius:10px;color:var(--rating-color);background:color-mix(in srgb,var(--rating-color) 11%,white);font-size:17px;font-weight:800}
+.review-rating-row.brilliant{--rating-color:#16a889}.review-rating-row.great{--rating-color:#578db9}.review-rating-row.best{--rating-color:#6e9d43}.review-rating-row.excellent{--rating-color:#72a44d}.review-rating-row.good{--rating-color:#829d68}.review-rating-row.book{--rating-color:#b98756}.review-rating-row.inaccuracy{--rating-color:#c49b28}.review-rating-row.mistake{--rating-color:#d98743}.review-rating-row.miss{--rating-color:#d46d69}.review-rating-row.blunder{--rating-color:#d84e48}
+.performance-heading{margin-top:9px;padding-top:16px;border-top:1px solid var(--review-line)}
+.review-info{display:grid;place-items:center;width:19px;height:19px;border:1px solid #dce5d6;border-radius:50%;color:#7b916b;font:700 11px Georgia}
+.review-rating-boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.review-player-score{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:13px;border:1px solid #e5e9e0;border-radius:11px;background:#fbfcf8}
+.review-player-label{display:flex;align-items:center;gap:6px}
+.review-player-label small{color:#849080;font:700 8px "DM Mono";letter-spacing:.1em}
+.player-dot{width:7px;height:7px;border-radius:50%;background:#fff;border:1px solid #cbd2c7;box-shadow:0 0 0 2px #e9eee5}
+.black-score .player-dot{background:#37453a;border-color:#37453a;box-shadow:0 0 0 2px #e9eee5}
+.review-player-score>strong{margin-top:8px;color:#2e4030;font:700 27px "DM Mono",monospace;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+.review-score-caption{margin-top:1px;color:#899487;font-size:8px}
+.review-accuracy-track{width:100%;height:5px;margin:11px 0 6px;overflow:hidden;border-radius:10px;background:#e8ede4}
+.review-accuracy-track i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9bbd72,#5d9658);transition:width .5s ease}
+.black-score .review-accuracy-track i{background:linear-gradient(90deg,#91a8ba,#547a99)}
+.review-player-score>b{color:#687765;font:600 9px "DM Mono";font-variant-numeric:tabular-nums}
+.review-phase-panel{margin:13px 16px 0;padding:12px;border:1px solid #e7ebe3;border-radius:10px;background:#fff}
+.review-phase-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.review-phase-title strong{color:#52634e;font-size:10px}.review-phase-title span{color:#a0a89d;font-size:8px}
+.review-phase-item{display:grid;grid-template-columns:75px minmax(0,1fr) 32px;align-items:center;gap:8px;margin:8px 0;color:#7b8778;font-size:9px}
+.review-phase-item>b{color:#52664d;text-align:right;font:700 9px "DM Mono"}
+.phase-track{height:5px;overflow:hidden;border-radius:8px;background:#edf0e9}
+.phase-track i{display:block;width:0;height:100%;border-radius:inherit;background:#8eaf70;transition:width .45s ease}
+.review-overall-line{display:flex;align-items:center;justify-content:space-between;margin:13px 16px 0;padding:12px 0;border-top:1px solid #e9ede6;color:#677565;font-size:10px}
+.review-overall-line strong{color:#5d8a48;font:700 19px "DM Mono";font-variant-numeric:tabular-nums}
+.review-learning-card{display:flex;gap:10px;margin:0 16px 14px;padding:12px;border-radius:10px;background:#f4f6f1}
+.learning-icon{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:8px;color:#718b59;background:#e7eddf;font:17px Georgia}
+.review-learning-card strong{display:block;margin:1px 0 4px;color:#4b5e47;font-size:10px}
+.review-learning-card p{margin:0;color:#7d897a;font-size:9px;line-height:1.55}
+.chess-review .review-progress-track{height:5px;margin:0 16px;background:#edf0e9}
+.chess-review .review-progress-track i{background:linear-gradient(90deg,#91b96c,#5e9d68)}
+.chess-review .review-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 16px 0;color:#899486;font-size:8px}
+.review-engine-note{color:#a0a99b}
+.chess-review .review-start-button{display:flex;align-items:center;justify-content:center;gap:9px;width:calc(100% - 32px);min-height:47px;margin:14px 16px 10px;border:1px solid #6d9650;border-radius:10px;color:#fff;background:linear-gradient(180deg,#83ad5e,#6f984c);box-shadow:0 3px 0 #56793a,0 8px 16px rgba(87,125,61,.13);font-size:13px;font-weight:700;letter-spacing:0;transition:transform .18s ease,filter .18s ease}
+.chess-review .review-start-button:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-1px)}
+.chess-review .review-start-button:active{transform:translateY(2px);box-shadow:0 1px 0 #56793a}
+.chess-review .review-start-button:disabled{opacity:.65;cursor:progress}
+.chess-review .review-start-button span{font-size:10px}
+.chess-review .disclaimer{margin:0 16px 15px;color:#9aa397;font-size:8px;line-height:1.5}
+@media(max-width:440px){
+ .chess-review .chess-review-head{padding:16px 14px}
+ .chess-review-head h3{font-size:19px}
+ .review-section-heading{padding-right:13px;padding-left:13px}
+ .review-column-head,.review-rating-row{grid-template-columns:minmax(0,1fr) 29px 32px 29px;gap:5px}
+ .review-column-head{padding-right:12px;padding-left:12px;font-size:6px}
+ .review-rating-table{padding-right:9px;padding-left:9px}
+ .review-rating-row{min-height:45px}
+ .review-rating-row>strong{font-size:9px}.review-rating-row>strong small{font-size:7px}
+ .review-rating-row>b{font-size:12px}
+ .review-rating-row .review-symbol{width:27px;height:27px;border-radius:9px;font-size:15px}
+ .review-rating-boxes{gap:7px;padding:0 12px}
+ .review-player-score{padding:10px}
+ .review-player-score>strong{font-size:23px}
+ .review-phase-panel,.review-overall-line{margin-right:12px;margin-left:12px}
+ .review-learning-card{margin-right:12px;margin-left:12px}
+}
+@media(prefers-reduced-motion:reduce){.review-rating-row,.review-accuracy-track i,.phase-track i{animation:none!important;transition:none!important}}

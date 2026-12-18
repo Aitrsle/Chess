@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1c2922" />
+    <meta name="description" content="NovaChess — juega, analiza y mejora con un bot local." />
+    <title>NovaChess · Tu próximo movimiento</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+    <script src="/socket.io/socket.io.js"></script>
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="grain"></div>
+    <header class="sidebar">
+      <a class="brand" href="#inicio" aria-label="NovaChess, inicio"><img src="/nova-mark.svg" alt="" /><span>nova<em>chess</em></span></a>
+      <nav aria-label="Navegación principal">
+        <button class="nav-link active" data-view="play"><span class="nav-icon">♟</span>Jugar</button>
+        <button class="nav-link" data-view="review"><span class="nav-icon">⌁</span>Revisión</button>
+        <button class="nav-link" data-view="learn"><span class="nav-icon">✦</span>Entrenar</button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-puzzle"><span>♞</span><div><strong>Reto diario</strong><small>Mate en 2 · 3 min</small></div><button aria-label="Abrir reto">›</button></div>
+      <div class="sidebar-footer"><div class="online-dot"><i></i><span id="connectionLabel">LOCAL</span></div><button class="profile" aria-label="Abrir perfil">AR</button></div>
+    </header>
+
+    <main class="app-main">
+      <section class="welcome-bar"><div><p class="eyebrow">ENTRENAMIENTO</p><h1>Buenas jugadas, <em>Alex.</em></h1></div><div class="welcome-actions"><button class="icon-button" id="flipBoard" title="Girar tablero">↻</button><button class="online-button" id="onlineButton"><span>♟</span> Jugar con alguien</button></div></section>
+      <section class="game-tabs" aria-label="Tipo de partida">
+        <button class="game-tab selected" id="quickFocus"><span class="tab-symbol">◉</span><span><b>Partida rápida</b><small>10 min · sin presión</small></span></button>
+        <button class="game-tab" id="botFocus"><span class="tab-symbol">♙</span><span><b>Contra un bot</b><small>Aprende sobre la marcha</small></span></button>
+        <button class="game-tab" id="roomFocus"><span class="tab-symbol">♧</span><span><b>Sala privada</b><small>Invita a un amigo</small></span></button>
+      </section>
+
+      <section class="arena-layout">
+        <article class="game-card" aria-label="Partida de ajedrez">
+          <div class="game-card-top"><div class="game-label"><i></i><span id="gameTitle">PARTIDA DE PRÁCTICA</span></div><div class="game-tools"><button class="mini-tool" title="Girar tablero" aria-label="Girar tablero" id="miniFlip">⊞</button><button class="mini-tool" title="Más opciones" aria-label="Más opciones" disabled>•••</button></div></div>
+          <div class="player-row opponent"><div class="avatar avatar-opponent"><img src="/orion-bot.svg" alt="Orion, bot rival" /><i></i></div><div class="player-details"><strong id="opponentName">Orion</strong><span id="opponentMeta">Bot local · Explorador</span></div><div class="player-streak">✦ <span>BOT</span></div><div class="clock" id="blackClock">10:00</div></div>
+          <div class="board-zone"><div class="evaluation-bar" aria-label="Evaluación de Stockfish"><div id="evalFill"></div><output id="evalValue">0.00</output></div><div class="chessboard" id="board" role="group" aria-label="Tablero interactivo"></div><button class="sound-button" id="soundButton" aria-label="Silenciar sonidos">♬</button></div>
+          <div class="player-row self"><div class="avatar avatar-self">A<i></i></div><div class="player-details"><strong id="playerName">Alex Reyes <span class="verified">✓</span></strong><span id="playerMeta">Tu tablero · 1.746</span></div><div class="turn-indicator your-turn" id="playerTurn">TU TURNO</div><div class="clock" id="whiteClock">10:00</div></div>
+          <div class="board-toolbar"><button class="tool-button" id="undoButton" title="Deshacer última jugada">↶ <span>Deshacer</span></button><button class="tool-button" id="newGameButton">↺ <span>Nueva partida</span></button><div class="toolbar-spacer"></div><button class="tool-button muted" id="resignButton">⚑ <span>Abandonar</span></button></div>
+        </article>
+
+        <aside class="side-stack">
+          <section class="bot-card"><div class="bot-portrait"><img src="/orion-bot.svg" alt="" /></div><div class="bot-copy"><p>RIVAL DE HOY</p><h2>Orion <span>✦</span></h2><small id="botMood">Observa, calcula y contraataca.</small></div><div class="bot-levels" id="botLevels" aria-label="Dificultad del bot"><button data-bot-depth="8">Suave</button><button data-bot-depth="16" class="selected">Ágil</button><button data-bot-depth="20">Fiero</button></div></section>
+          <section class="insight-card">
+            <div class="panel-tabs" role="tablist"><button class="panel-tab active" data-panel="analysis" role="tab">Análisis</button><button class="panel-tab" data-panel="moves" role="tab">Jugadas <span id="moveCount">0</span></button></div>
+            <section class="panel-content" id="analysisPanel">
+              <div class="engine-head"><div class="engine-identity"><span class="engine-orb">✦<i></i></span><div><strong>Motor de análisis</strong><small id="engineStatus">Inicializando motor…</small></div></div><button class="switch on" id="engineToggle" role="switch" aria-checked="true"><i></i></button></div>
+              <div class="line-card"><div class="line-top"><span>IDEA PRINCIPAL</span><strong id="analysisDepth">PROF. —</strong></div><p class="pv-line" id="pvLine">Conectando con el motor local…</p><div class="line-footer"><span id="scoreText">Evaluación equilibrada</span><span class="live-tag"><i></i> PENSANDO</span></div></div>
+              <div class="evaluation-card"><div class="section-label"><span>TERMÓMETRO DE POSICIÓN</span><span id="evalCaption">IGUALDAD</span></div><div class="eval-scale"><span class="white-half" id="whitePercent"></span><span class="scale-zero"></span></div><div class="eval-numbers"><strong id="bigEval">0.00</strong><small id="evalDetail">posición equilibrada</small></div></div>
+              <div class="depth-control"><div><strong>Profundidad de análisis</strong><small>Más profundidad, evaluación más precisa</small></div><div class="depth-buttons"><button data-depth="12">12</button><button data-depth="16" class="selected">16</button><button data-depth="20">20</button></div></div>
+              <div class="review-callout"><div class="review-icon">∞</div><div><strong>Tu partida, para siempre</strong><p>Retrocede, explora y deja al motor pensar sin límites.</p></div><button id="reviewButton" aria-label="Abrir revisión">→</button></div>
+            </section>
+            <section class="panel-content moves-panel hidden" id="movesPanel"><div class="review-hero">
+                <div><p class="review-kicker">CENTRO DE ANÁLISIS</p><h3>Tu partida, <em>jugada a jugada.</em></h3><p class="review-subtitle">Explora los momentos clave y vuelve a cualquier posición.</p></div>
+                <div class="review-orbit" aria-hidden="true"><span>♞</span><i></i></div>
+              </div>
+              <div class="review-stats">
+                <div><strong id="reviewMoveTotal">0</strong><span>JUGADAS</span></div>
+                <div><strong id="reviewCaptureTotal">0</strong><span>CAPTURAS</span></div>
+                <div><strong id="reviewCheckTotal">0</strong><span>JAQUES</span></div>
+              </div>
+              <div class="moves-heading"><span>CRONOLOGÍA DE JUGADAS</span><button id="exportPgn">Exportar PGN ↗</button></div>
+              <div class="move-legend"><span class="legend-chip tactical">✦ Táctica</span><span class="legend-chip check">＋ Jaque</span><span class="legend-chip capture">× Captura</span><span class="legend-chip quiet">· Movimiento</span></div>
+              <section class="rating-guide auto-review chess-review" aria-label="Informe educativo de la partida">
+                <header class="chess-review-head">
+                  <div class="review-heading-copy">
+                    <span class="review-kicker">NOVA CHESS · INFORME DE PARTIDA</span>
+                    <h3>Tu partida, <em>en perspectiva.</em></h3>
+                    <p>Entiende qué has hecho bien y qué puedes mejorar.</p>
+                  </div>
+                  <span class="review-live-mark" aria-hidden="true">♞</span>
+                </header>
+                <div class="review-intro">
+                  <span class="review-intro-icon">✦</span>
+                  <p id="reviewSummary">Analiza la partida para recibir una explicación clara de tus decisiones.</p>
+                </div>
+                <div class="review-section-heading">
+                  <div><span class="review-kicker">01 / CALIDAD DE JUGADA</span><h4>Resumen de movimientos</h4></div>
+                  <span class="review-count-hint">Blancas y negras</span>
+                </div>
+                <div class="review-column-head" aria-hidden="true"><span>TIPO DE JUGADA</span><span>BLANCAS</span><span></span><span>NEGRAS</span></div>
+                <div class="review-rating-table">
+                  <div class="review-rating-row brilliant" title="Sacrificio o decisión excepcional, reconocida con criterios heurísticos."><strong><span>Brilliant</span><small>Sacrificio excepcional</small></strong><b id="reviewBrilliantWhite">0</b><span class="review-symbol" aria-label="Brilliant">‼</span><b id="reviewBrilliantBlack">0</b></div>
+                  <div class="review-rating-row great" title="Jugada crítica o especialmente difícil."><strong><span>Great move</span><small>Decisión crítica</small></strong><b id="reviewGreatWhite">0</b><span class="review-symbol" aria-label="Great move">!</span><b id="reviewGreatBlack">0</b></div>
+                  <div class="review-rating-row best" title="La mejor continuación encontrada por Stockfish."><strong><span>Best</span><small>Mejor jugada del motor</small></strong><b id="reviewBestWhite">0</b><span class="review-symbol" aria-label="Best">★</span><b id="reviewBestBlack">0</b></div>
+                  <div class="review-rating-row excellent" title="La jugada mantiene casi toda la evaluación."><strong><span>Excellent</span><small>Pérdida prácticamente nula</small></strong><b id="reviewExcellentWhite">0</b><span class="review-symbol" aria-label="Excellent">✓</span><b id="reviewExcellentBlack">0</b></div>
+                  <div class="review-rating-row good" title="Una decisión sólida."><strong><span>Good</span><small>Buena decisión</small></strong><b id="reviewGoodWhite">0</b><span class="review-symbol" aria-label="Good">●</span><b id="reviewGoodBlack">0</b></div>
+                  <div class="review-rating-row book" title="Movimiento reconocido en una línea de apertura incluida."><strong><span>Book</span><small>Teoría de aperturas</small></strong><b id="reviewBookWhite">0</b><span class="review-symbol" aria-label="Book">▤</span><b id="reviewBookBlack">0</b></div>
+                  <div class="review-rating-row inaccuracy" title="Pequeña pérdida de ventaja."><strong><span>Inaccuracy</span><small>Pequeña imprecisión</small></strong><b id="reviewInaccuracyWhite">0</b><span class="review-symbol" aria-label="Inaccuracy">?!</span><b id="reviewInaccuracyBlack">0</b></div>
+                  <div class="review-rating-row mistake" title="Error que empeora la posición."><strong><span>Mistake</span><small>Error importante</small></strong><b id="reviewMistakeWhite">0</b><span class="review-symbol" aria-label="Mistake">?</span><b id="reviewMistakeBlack">0</b></div>
+                  <div class="review-rating-row miss" title="Oportunidad táctica no aprovechada; requiere detección específica."><strong><span>Miss</span><small>Oportunidad no aprovechada</small></strong><b id="reviewMissWhite">0</b><span class="review-symbol" aria-label="Miss">×</span><b id="reviewMissBlack">0</b></div>
+                  <div class="review-rating-row blunder" title="Error grave que cambia sustancialmente la posición."><strong><span>Blunder</span><small>Error grave</small></strong><b id="reviewBlunderWhite">0</b><span class="review-symbol" aria-label="Blunder">‼</span><b id="reviewBlunderBlack">0</b></div>
+                </div>
+                <div class="review-section-heading performance-heading">
+                  <div><span class="review-kicker">02 / TU RENDIMIENTO</span><h4>Precisión y nivel estimado</h4></div>
+                  <span class="review-info" title="Estimaciones orientativas calculadas a partir del análisis de Stockfish.">i</span>
+                </div>
+                <div class="review-rating-boxes">
+                  <article class="review-player-score white-score"><div class="review-player-label"><span class="player-dot"></span><small>BLANCAS</small></div><strong id="reviewWhiteElo">—</strong><span class="review-score-caption">ELO de rendimiento</span><div class="review-accuracy-track"><i id="reviewWhiteAccuracyBar"></i></div><b id="reviewWhiteAccuracy">Precisión —</b></article>
+                  <article class="review-player-score black-score"><div class="review-player-label"><span class="player-dot"></span><small>NEGRAS</small></div><strong id="reviewBlackElo">—</strong><span class="review-score-caption">ELO de rendimiento</span><div class="review-accuracy-track"><i id="reviewBlackAccuracyBar"></i></div><b id="reviewBlackAccuracy">Precisión —</b></article>
+                </div>
+                <div class="review-phase-panel">
+                  <div class="review-phase-title"><strong>Precisión por fase</strong><span>Media de las jugadas analizadas</span></div>
+                  <div class="review-phase-item"><span>Apertura</span><div class="phase-track"><i id="reviewOpeningBar"></i></div><b id="reviewOpeningPhase">—</b></div>
+                  <div class="review-phase-item"><span>Medio juego</span><div class="phase-track"><i id="reviewMiddleBar"></i></div><b id="reviewMiddlePhase">—</b></div>
+                  <div class="review-phase-item"><span>Final</span><div class="phase-track"><i id="reviewEndgameBar"></i></div><b id="reviewEndgamePhase">—</b></div>
+                </div>
+                <div class="review-overall-line"><span>Precisión media de la partida</span><strong id="reviewOverallAccuracy">—</strong></div>
+                <div class="review-learning-card">
+                  <span class="learning-icon">♟</span>
+                  <div><strong>¿Cómo leer este informe?</strong><p>Una jugada se compara con la mejor opción de Stockfish en esa posición. La precisión resume cuánto valor conservaste; no equivale al porcentaje de jugadas perfectas.</p></div>
+                </div>
+                <div class="review-progress-track"><i id="reviewProgress"></i></div>
+                <div class="review-progress-meta"><span id="reviewProgressText">Listo para analizar</span><span class="review-engine-note">Análisis local con Stockfish</span></div>
+                <button id="reviewRun" class="review-start-button" type="button"><span>▶</span> Analizar partida</button>
+                <p class="rating-note disclaimer">El ELO de rendimiento es orientativo y no modifica tu rating. Brilliant, Great y Miss requieren criterios tácticos adicionales; no se asignan sin evidencia suficiente.</p>
+              </section>
+              <div id="moveList" class="move-list" aria-live="polite"><p class="empty-moves">Las jugadas aparecerán aquí.</p></div></section>
+            <div class="panel-bottom"><button id="previousMove" aria-label="Posición anterior">|‹</button><button id="nextMove" aria-label="Posición siguiente">›|</button><span id="reviewStatus">EN DIRECTO</span><button id="copyFen" class="copy-fen">Copiar FEN</button></div>
+          </section>
+        </aside>
+      </section>
+      <section class="feature-strip" aria-label="Atajos de NovaChess">
+        <article><span class="feature-icon rose">♙</span><p><strong>Juega a tu ritmo</strong><small>10 min, sin clasificación</small></p><button id="quickNew">Empezar →</button></article>
+        <article><span class="feature-icon yellow">⌁</span><p><strong>Revisa con calma</strong><small>Stockfish piensa en tu equipo</small></p><button id="quickReview">Analizar →</button></article>
+        <article><span class="feature-icon blue">♧</span><p><strong>Invita a tu gente</strong><small>Crea una sala privada</small></p><button id="quickRoom">Crear sala →</button></article>
+      </section>
+    </main>
+
+    <div class="modal-backdrop hidden" id="onlineModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="online-modal"><button class="modal-close" id="closeModal" aria-label="Cerrar">×</button><img class="modal-mark" src="/nova-mark.svg" alt="" /><p class="eyebrow">PARTIDA CON AMIGOS</p><h2 id="modalTitle">Un tablero para <em>compartir.</em></h2><p class="modal-copy">Crea una sala privada. La primera persona será blancas; la segunda, negras.</p><label class="room-label" for="roomCode">CÓDIGO DE LA SALA</label><div class="room-entry"><input id="roomCode" maxlength="10" placeholder="EJ. ATLAS64" autocomplete="off" /><button id="randomRoom" title="Crear código">↻</button></div><button class="online-button modal-cta" id="joinRoom">Entrar en la sala <span>→</span></button><p class="modal-note">Las jugadas se validan en el servidor. Al entrar podrás compartir el enlace de la sala.</p></div></div>
+    <div class="promotion-modal hidden" id="promotionModal"><div class="promotion-box"><p>¿En qué se transforma tu peón?</p><div id="promotionChoices"></div></div></div>
+    <div class="toast hidden" id="toast" role="status"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

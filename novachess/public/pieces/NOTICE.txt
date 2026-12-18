@@ -1,0 +1,7 @@
+Chess piece artwork: Cburnett SVG chess pieces by Colin M. L. Burnett.
+Source: https://github.com/lichess-org/lila/tree/master/public/piece/cburnett
+
+The original artwork is made available under multiple licenses. This project uses
+the files as separate, unmodified artwork and retains this attribution notice.
+See the source project's COPYING information and the original Wikimedia artwork
+for the applicable license choices and full notices.
