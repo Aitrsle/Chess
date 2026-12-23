@@ -13,6 +13,7 @@ function revealApp(user = null) {
   $('#authScreen').classList.add('is-hidden');
   document.body.classList.add('nova-authenticated');
   const displayName = user?.user_metadata?.display_name || user?.email?.split('@')[0] || 'Invitado';
+  localStorage.setItem('novachess_name', displayName);
   const nameNode = $('#playerName');
   if (nameNode) nameNode.textContent = displayName;
   const avatar = document.querySelector('.avatar-self');

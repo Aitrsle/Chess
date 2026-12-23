@@ -10,11 +10,13 @@
     <link rel="stylesheet" href="/styles.css" />
     <link rel="stylesheet" href="/auth.css" />
     <link rel="stylesheet" href="/polish.css" />
+    <link rel="stylesheet" href="/menu.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
     <script src="/socket.io/socket.io.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="/academy.css" />
   </head>
   <body>
     <section class="auth-screen" id="authScreen" aria-label="Acceso a NovaChess">
@@ -78,7 +80,7 @@
         </article>
 
         <aside class="side-stack">
-          <section class="bot-card"><div class="bot-portrait"><img src="/orion-bot.svg" alt="" /></div><div class="bot-copy"><p>RIVAL DE HOY</p><h2>Orion <span>✦</span></h2><small id="botMood">Observa, calcula y contraataca.</small></div><div class="bot-levels" id="botLevels" aria-label="Dificultad del bot"><button data-bot-depth="8">Suave</button><button data-bot-depth="16" class="selected">Ágil</button><button data-bot-depth="20">Fiero</button></div></section>
+          <section class="bot-card"><div class="bot-portrait"><img src="/orion-bot.svg" alt="" /></div><div class="bot-copy"><p>RIVAL DE HOY</p><h2>Orion <span>✦</span></h2><small id="botMood">Observa, calcula y contraataca.</small></div><div class="bot-levels" id="botLevels" aria-label="Elige rival"></div><div class="bot-extra"><button type="button" id="placement">Calibrar mi ELO</button><select id="timeControl" aria-label="Ritmo"><option value="60">1 min</option><option value="180">3 min</option><option value="600" selected>10 min</option><option value="1800">30 min</option></select></div></section>
           <section class="insight-card">
             <div class="panel-tabs" role="tablist"><button class="panel-tab active" data-panel="analysis" role="tab">Análisis</button><button class="panel-tab" data-panel="moves" role="tab">Jugadas <span id="moveCount">0</span></button></div>
             <section class="panel-content" id="analysisPanel">
@@ -165,10 +167,12 @@
       </section>
     </main>
 
-    <div class="modal-backdrop hidden" id="onlineModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="online-modal"><button class="modal-close" id="closeModal" aria-label="Cerrar">×</button><img class="modal-mark" src="/nova-mark.svg" alt="" /><p class="eyebrow">PARTIDA CON AMIGOS</p><h2 id="modalTitle">Un tablero para <em>compartir.</em></h2><p class="modal-copy">Crea una sala privada. La primera persona será blancas; la segunda, negras.</p><label class="room-label" for="roomCode">CÓDIGO DE LA SALA</label><div class="room-entry"><input id="roomCode" maxlength="10" placeholder="EJ. ATLAS64" autocomplete="off" /><button id="randomRoom" title="Crear código">↻</button></div><button class="online-button modal-cta" id="joinRoom">Entrar en la sala <span>→</span></button><p class="modal-note">Las jugadas se validan en el servidor. Al entrar podrás compartir el enlace de la sala.</p></div></div>
+    <div class="modal-backdrop hidden" id="onlineModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="online-modal"><button class="modal-close" id="closeModal" aria-label="Cerrar">×</button><img class="modal-mark" src="/nova-mark.svg" alt="" /><p class="eyebrow">PARTIDA CON AMIGOS</p><h2 id="modalTitle">Un tablero para <em>compartir.</em></h2><p class="modal-copy">Crea una sala privada. La primera persona será blancas; la segunda, negras.</p><button class="online-button modal-cta" id="findMatch" type="button">Buscar rival con ELO</button><ol id="leaderboard" aria-label="Clasificación"></ol><label class="room-label" for="roomCode">CÓDIGO DE LA SALA</label><div class="room-entry"><input id="roomCode" maxlength="10" placeholder="EJ. ATLAS64" autocomplete="off" /><button id="randomRoom" title="Crear código">↻</button></div><button class="online-button modal-cta" id="joinRoom">Entrar en la sala <span>→</span></button><p class="modal-note">Las jugadas se validan en el servidor. Al entrar podrás compartir el enlace de la sala.</p></div></div>
     <div class="promotion-modal hidden" id="promotionModal"><div class="promotion-box"><p>¿En qué se transforma tu peón?</p><div id="promotionChoices"></div></div></div>
     <div class="toast hidden" id="toast" role="status"></div>
     <script type="module" src="/app.js"></script>
     <script type="module" src="/auth.js"></script>
+    <script type="module" src="/menu.js"></script>
+    <script type="module" src="/academy.js"></script>
   </body>
 </html>

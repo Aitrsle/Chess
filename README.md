@@ -47,4 +47,4 @@ Las salas privadas usan Socket.IO y validación de movimientos en el servidor. P
 
 ## Privacidad y límites
 
-La autenticación Supabase proporciona identidad y sesión. Esta versión no implementa todavía sincronización persistente de historial, rating Elo global ni perfiles/estadísticas almacenados en tablas. El ELO mostrado por el informe de partida es una estimación de rendimiento, no un rating oficial.
+La autenticación Supabase proporciona identidad y sesión. El ELO de las partidas emparejadas se guarda en `data/players.json` (usa `DATA_DIR` en un disco persistente). La identidad es un token del navegador, no la cuenta de Supabase. El ELO mostrado por el informe de partida es una estimación de rendimiento, no un rating oficial.
