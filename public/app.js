@@ -7,6 +7,10 @@ const initialFen = new Chess().fen();
 let START_SECONDS = 600;
 const PLACEMENT_BOT = 2;
 let placing = false;
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> bb4b9c93135b7efa7d25cfb7cbc1e900f88b7124
 let gameId = Date.now();
 let viewing = null; // partida guardada abierta para analizar
 
@@ -28,6 +32,11 @@ function saveGame() {
   const old = savedGames().find((g) => g.id === gameId);
   storeGame({ id: gameId, date: old?.date || Date.now(), white: names[0], black: names[1], outcome, result, moves });
 }
+<<<<<<< HEAD
+=======
+=======
+>>>>>>> fdcc3ed6c45fe9f307b2f6fd83b9ab7dc6b6a795
+>>>>>>> bb4b9c93135b7efa7d25cfb7cbc1e900f88b7124
 let assisted = false; // se deshizo una jugada: la partida no puntúa
 let myElo = Number(localStorage.getItem('novachess_elo')) || null;
 
@@ -323,8 +332,15 @@ function finishGame(outcome) {
   freezeClock();
   clock.running = null;
   result = outcome;
+<<<<<<< HEAD
   saveGame();
   window.setTimeout(finishPlacement, 50);
+=======
+<<<<<<< HEAD
+  saveGame();
+=======
+>>>>>>> fdcc3ed6c45fe9f307b2f6fd83b9ab7dc6b6a795
+>>>>>>> bb4b9c93135b7efa7d25cfb7cbc1e900f88b7124
   if (!placing && myElo && !assisted && moves.length >= 2) {
     const score = outcome.winner === 'w' ? 1 : outcome.winner === 'b' ? 0 : 0.5;
     const delta = Math.round(24 * (score - 1 / (1 + 10 ** ((BOT_LEVELS[botLevel].rating - myElo) / 400))));
@@ -371,6 +387,7 @@ function renderResultBanner() {
 function saveElo(value) {
   myElo = Math.max(100, Math.round(value));
   localStorage.setItem('novachess_elo', myElo);
+<<<<<<< HEAD
   const history = JSON.parse(localStorage.getItem('novachess_elo_history') || '[]');
   history.push(myElo);
   localStorage.setItem('novachess_elo_history', JSON.stringify(history.slice(-100)));
@@ -406,6 +423,34 @@ function finishPlacement() {
   socket?.emit('profile:placement', { rating: myElo, name: myName() });
   renderAll();
   toast(`Calibración completada. Tu ELO inicial es ${myElo}.`);
+=======
+}
+
+function startPlacement() {
+  if (online) leaveRoom();
+  resetLocalGame();
+  placing = true;
+  botLevel = PLACEMENT_BOT;
+  selectBotLevel(PLACEMENT_BOT);
+  renderAll();
+  toast('Calibración: juega al menos 10 jugadas. Sin ayudas ni deshacer.');
+}
+
+// Mezcla el resultado con la precisión de tus jugadas según la review.
+function finishPlacement() {
+  if (!placing || !result) return;
+  if (moves.filter((m) => m.color === 'w').length < 10) return toast('Partida demasiado corta para calibrar. Inténtalo de nuevo.');
+  const accuracy = estimateAccuracy('w');
+  if (accuracy === null) return;
+  const score = result.winner === 'w' ? 1 : result.winner === 'b' ? 0 : 0.5;
+  const byResult = BOT_LEVELS[PLACEMENT_BOT].rating + (score - 0.5) * 600;
+  const byAccuracy = Math.max(300, Math.min(2200, 400 + (accuracy - 50) * 36));
+  saveElo((byResult + byAccuracy) / 2);
+  placing = false;
+  socket?.emit('profile:placement', { rating: myElo, name: myName() });
+  renderAll();
+  toast(`Tu ELO inicial es ${myElo}.`);
+>>>>>>> bb4b9c93135b7efa7d25cfb7cbc1e900f88b7124
 }
 
 /* ---------- Bot ---------- */
@@ -988,7 +1033,15 @@ function finishGameReview() {
   updateReviewReport();
   renderMoves();
   toast('Análisis de NovaChess completado.');
+<<<<<<< HEAD
   saveGame();
+=======
+<<<<<<< HEAD
+  saveGame();
+=======
+>>>>>>> fdcc3ed6c45fe9f307b2f6fd83b9ab7dc6b6a795
+  finishPlacement();
+>>>>>>> bb4b9c93135b7efa7d25cfb7cbc1e900f88b7124
 }
 
 function renderAnalysisIdle() {
@@ -1038,8 +1091,16 @@ function resetLocalGame() {
   reviewState = null;
   placing = false;
   assisted = false;
+<<<<<<< HEAD
   viewing = null;
   gameId = Date.now();
+=======
+<<<<<<< HEAD
+  viewing = null;
+  gameId = Date.now();
+=======
+>>>>>>> fdcc3ed6c45fe9f307b2f6fd83b9ab7dc6b6a795
+>>>>>>> bb4b9c93135b7efa7d25cfb7cbc1e900f88b7124
   $('#reviewRun').disabled = false;
   $('#reviewRun').textContent = 'Analizar partida';
   $('#reviewProgress').style.width = '0%';
@@ -1065,7 +1126,14 @@ function newGame() {
 function undoMove() {
   if (online) return toast('En salas en directo no se puede deshacer. Habla con tu rival.');
   if (!moves.length) return;
+<<<<<<< HEAD
   if (viewing) return toast('Esta partida guardada es solo para analizar.');
+=======
+<<<<<<< HEAD
+  if (viewing) return toast('Esta partida guardada es solo para analizar.');
+=======
+>>>>>>> fdcc3ed6c45fe9f307b2f6fd83b9ab7dc6b6a795
+>>>>>>> bb4b9c93135b7efa7d25cfb7cbc1e900f88b7124
   if (placing) return toast('En la calibración no se puede deshacer.');
   assisted = true;
   // Cancela al bot si estaba pensando y devuelve el turno a las blancas.
@@ -1505,6 +1573,7 @@ setupEngine();
 /* ---------- Historial y menú ---------- */
 window.nova = {
   bots: BOT_LEVELS,
+<<<<<<< HEAD
   remove(id) { localStorage.setItem('novachess_games', JSON.stringify(savedGames().filter((g) => g.id !== id))); },
   exportAll() {
     const text = savedGames().map((g) => {
@@ -1518,6 +1587,8 @@ window.nova = {
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text])), download: 'novachess-partidas.pgn' });
     a.click();
   },
+=======
+>>>>>>> bb4b9c93135b7efa7d25cfb7cbc1e900f88b7124
   saved: savedGames,
   playBot(level) {
     if (online) leaveRoom();
