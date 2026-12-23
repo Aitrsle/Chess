@@ -1,0 +1,1025 @@
+#home{position:fixed;inset:0 0 0 236px;z-index:20;overflow:auto;padding:40px 28px;color:#f4f6ee;background:#17261c repeating-conic-gradient(#ffffff06 0 25%,transparent 0 50%) 0 0/120px 120px}
+#home.closed{display:none}.home-inner{max-width:920px;margin:auto}#home h1{color:#f4f6ee;font:700 40px Fraunces,serif;margin:0 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:24px 0}
+.tile{display:grid;justify-items:start;gap:8px;text-align:left;padding:22px;border-radius:20px;color:#14221a;transition:transform .15s}
+.tile:hover{transform:translateY(-4px)}.tile img{width:88px;height:88px}.tile strong{font-size:21px}
+.t1{background:#b7d57a}.t2{background:#f0d9b5}.t3{background:#9cc3dc}.t4{background:#efaa97}.bots .tile img{width:60px;height:60px}
+#home .back{padding:11px 16px;margin:8px 8px 0 0;border-radius:10px;background:#ffffff1c;color:inherit}
+.games{display:grid;gap:8px;margin:20px 0}.game{display:grid;grid-template-columns:100px 1fr auto;gap:12px;text-align:left;padding:14px;border-radius:12px;background:#f6f1e8;color:#243129;border-left:8px solid #999}
+.game.win{border-color:#82a85b}.game.loss{border-color:#dc725e}#home textarea{width:100%;border-radius:10px;padding:10px}
+.sidebar-puzzle,.welcome-bar .eyebrow,.game-tabs,.feature-strip{display:none!important}
+.toast{z-index:100}
+@media(max-width:760px){#home{inset:0;padding:24px 14px}.game{grid-template-columns:1fr}}
+
+/* ===== Tema animado ===== */
+:root {
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --knight: url("/pieces/wN.svg");
+  --queen: url("/pieces/wQ.svg");
+  --rook: url("/pieces/wR.svg");
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes float { 50% { transform: translateY(-16px) rotate(6deg); } }
+@keyframes drift { to { background-position: 240px 240px, 0 0; } }
+@keyframes shine { to { transform: translateX(260%) skewX(-20deg); } }
+@keyframes glow { 50% { box-shadow: 0 0 0 7px #b7d57a33; } }
+@keyframes danger { 50% { box-shadow: inset 0 0 26px 9px #e0402fcc; } }
+@keyframes land { from { transform: scale(1.22) translateY(-5px); } }
+@keyframes beat { 50% { opacity: .55; } }
+
+/* Inicio */
+#home {
+  background:
+    repeating-conic-gradient(#ffffff08 0 25%, transparent 0 50%) 0 0 / 120px 120px,
+    radial-gradient(circle at 80% 10%, #3f6b45, #132018 60%);
+  animation: drift 40s linear infinite, fade .4s;
+}
+#home::before,
+#home::after {
+  content: "";
+  position: fixed;
+  width: 190px;
+  height: 190px;
+  background: var(--knight) center / contain no-repeat;
+  opacity: .1;
+  pointer-events: none;
+  animation: float 7s ease-in-out infinite;
+}
+#home::before { right: 6%; bottom: 8%; }
+#home::after { left: 270px; bottom: 4%; background-image: var(--rook); animation-delay: -3s; }
+.home-inner { position: relative; z-index: 1; }
+#home h1 { font-size: clamp(32px, 5vw, 54px); animation: rise .6s var(--ease) backwards; }
+#home .stats {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid #ffffff26;
+  border-radius: 99px;
+  background: #ffffff10;
+  backdrop-filter: blur(6px);
+}
+.tile {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 16px 30px #0006;
+  animation: rise .65s var(--ease) backwards;
+  transition: transform .25s var(--ease), box-shadow .25s;
+}
+.tile:nth-child(2) { animation-delay: .08s; }
+.tile:nth-child(3) { animation-delay: .16s; }
+.tile:nth-child(4) { animation-delay: .24s; }
+.tile:nth-child(n+5) { animation-delay: .32s; }
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -60%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, #ffffffa0, transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+.tile:hover { transform: translateY(-9px) rotate(-1deg); box-shadow: 0 28px 44px #0008; }
+.tile:hover::after { animation: shine .8s ease; }
+.tile img { filter: drop-shadow(0 7px 5px #0004); transition: transform .3s var(--ease); }
+.tile:hover img { transform: scale(1.18) rotate(-8deg); }
+.t1 { background: linear-gradient(145deg, #d4ee9a, #8fb765); }
+.t2 { background: linear-gradient(145deg, #fbeacb, #dfb977); }
+.t3 { background: linear-gradient(145deg, #c2e0f3, #6f9fbf); }
+.t4 { background: linear-gradient(145deg, #fbc4b4, #dc806c); }
+#home .back { transition: background .2s, transform .2s; }
+#home .back:hover { background: #ffffff33; transform: translateX(-3px); }
+
+/* Historial */
+.game { animation: rise .45s var(--ease) backwards; transition: transform .2s, box-shadow .2s; }
+.game:hover { transform: translateX(8px); box-shadow: 0 8px 22px #0006; }
+#home textarea { border: 2px dashed #ffffff55; background: #ffffff12; color: #fff; }
+#home textarea:focus { border-color: #b7d57a; }
+
+/* Menú lateral */
+.brand img { transition: transform .5s var(--ease); }
+.brand:hover img { transform: rotate(360deg); }
+.sidebar::after {
+  content: "";
+  height: 110px;
+  order: 3;
+  background: var(--queen) center / contain no-repeat;
+  opacity: .12;
+  animation: float 6s ease-in-out infinite;
+}
+.nav-link:hover .nav-icon { display: inline-block; transform: scale(1.35); }
+.online-dot i { animation: glow 2s infinite; }
+
+/* Partida */
+.game-card { animation: rise .5s var(--ease); }
+.bot-card { animation: rise .6s var(--ease) .08s backwards; }
+.insight-card { animation: rise .7s var(--ease) .16s backwards; }
+.chessboard {
+  border: 7px solid #3a2a1c;
+  border-radius: 8px;
+  box-shadow: 0 20px 40px #17251d55, 0 0 0 2px #c99b5c;
+}
+.square { transition: filter .15s; }
+.square:hover { filter: brightness(1.14); }
+.square .piece { transition: transform .15s var(--ease); filter: drop-shadow(0 4px 3px #0005); }
+.square:hover .piece { transform: translateY(-4px) scale(1.07); }
+.square.last-to .piece { animation: land .28s var(--ease); }
+.square.selected { box-shadow: inset 0 0 0 4px #ffe27a; }
+.square.selected .piece { transform: scale(1.13); }
+.square.check { animation: danger 1s infinite; }
+.drag-ghost { filter: drop-shadow(0 14px 10px #0007); }
+.avatar { transition: transform .25s var(--ease); }
+.avatar:hover { transform: scale(1.15) rotate(-6deg); }
+.bot-portrait img { animation: float 4.5s ease-in-out infinite; }
+.turn-indicator.your-turn { animation: glow 1.6s infinite; }
+.clock.active { box-shadow: 0 0 0 3px #8fb765; }
+.clock.low { color: #c5301f; animation: beat .7s infinite; }
+.evaluation-bar > #evalFill,
+.eval-scale span,
+.review-progress-track i,
+.review-accuracy-track i,
+.phase-track i { transition: height .7s var(--ease), width .7s var(--ease); }
+
+/* Botones, listas y ventanas */
+.tool-button:hover,
+.online-button:hover,
+.bot-levels button:hover,
+.bot-extra button:hover,
+.review-start-button:hover { transform: translateY(-3px); box-shadow: 0 8px 18px #2443273d; }
+.tool-button:active,
+.bot-levels button:active { transform: scale(.95); }
+.bot-levels button { transition: transform .2s var(--ease), box-shadow .2s, background .2s; }
+.move-row { animation: rise .3s var(--ease); }
+.review-rating-row { transition: transform .2s, background .2s; }
+.review-rating-row:hover { transform: scale(1.025); background: #b7d57a2b; }
+.modal-backdrop,
+.promotion-modal { animation: fade .25s; backdrop-filter: blur(5px); }
+.online-modal,
+.promotion-box { animation: rise .4s var(--ease); }
+.promotion-choice:hover { transform: scale(1.18); }
+.toast { animation: rise .35s var(--ease); }
+.result-banner { animation: fade .6s; }
+.auth-board span { display: inline-block; animation: float 3s ease-in-out infinite; }
+.auth-board span:nth-child(even) { animation-delay: -1.5s; }
+.auth-card { animation: rise .7s var(--ease); }
+::-webkit-scrollbar { width: 9px; }
+::-webkit-scrollbar-thumb { border-radius: 9px; background: #8aa76b; }
+
+@media (max-width: 760px) {
+  #home::after, .sidebar::after { display: none; }
+  .chessboard { border-width: 4px; }
+}
+
+/* ===== Login ===== */
+@keyframes aurora { to { background-position: 100% 100%; } }
+@keyframes spin { to { rotate: 1turn; } }
+@keyframes confetti { from { background-position: 0 -200px, 40px -320px, 90px -260px; } to { background-position: 0 200px, 40px 320px, 90px 260px; opacity: 0; } }
+
+.auth-screen {
+  background: linear-gradient(125deg, #101b14, #2f5236, #1b2c3a, #101b14);
+  background-size: 300% 300%;
+  animation: aurora 14s ease-in-out infinite alternate;
+}
+.auth-screen::before {
+  content: "";
+  position: absolute;
+  right: -90px;
+  top: -90px;
+  width: 340px;
+  height: 340px;
+  background: var(--queen) center / contain no-repeat;
+  opacity: .08;
+  animation: spin 50s linear infinite;
+  pointer-events: none;
+}
+.auth-card {
+  border: 1px solid #ffffff55;
+  box-shadow: 0 30px 70px #0007;
+}
+.auth-card input {
+  transition: transform .2s, box-shadow .2s;
+}
+.auth-card input:focus {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 4px #8fb76555;
+}
+.auth-submit,
+.auth-guest {
+  transition: transform .2s var(--ease), box-shadow .2s;
+}
+.auth-submit:hover,
+.auth-guest:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px #0004;
+}
+.auth-pills span {
+  animation: rise .6s var(--ease) backwards;
+}
+.auth-pills span:nth-child(2) { animation-delay: .15s; }
+.auth-pills span:nth-child(3) { animation-delay: .3s; }
+
+/* ===== Review ===== */
+.review-hero,
+.chess-review-head {
+  border-radius: 14px;
+  padding: 14px;
+  color: #fff;
+  background: linear-gradient(120deg, #1f3a28, #4f7a46);
+}
+.review-hero h3,
+.review-hero p,
+.chess-review-head h3,
+.chess-review-head p,
+.chess-review-head .review-kicker,
+.review-hero em,
+.chess-review-head em {
+  color: #fff;
+}
+.review-stats > div,
+.review-player-score {
+  border-radius: 14px;
+  box-shadow: 0 6px 16px #1d35201f;
+  transition: transform .25s var(--ease);
+}
+.review-stats > div:hover,
+.review-player-score:hover {
+  transform: translateY(-5px);
+}
+.review-symbol {
+  display: inline-grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  color: #fff;
+  background: #789b54;
+  transition: rotate .4s var(--ease), scale .2s;
+}
+.review-rating-row:hover .review-symbol { rotate: 360deg; scale: 1.15; }
+.brilliant .review-symbol { background: #17a89b; }
+.great .review-symbol { background: #4b83b5; }
+.book .review-symbol { background: #9b7653; }
+.inaccuracy .review-symbol { background: #d9a520; }
+.mistake .review-symbol { background: #e07b2a; }
+.miss .review-symbol,
+.blunder .review-symbol { background: #cc3b32; }
+.automatic-rating {
+  border-radius: 99px;
+  padding: 2px 7px;
+}
+.automatic-rating.brilliant { background: #17a89b33; }
+.automatic-rating.great { background: #4b83b533; }
+.automatic-rating.best,
+.automatic-rating.excellent { background: #82a85b33; }
+.automatic-rating.inaccuracy { background: #d9a52033; }
+.automatic-rating.mistake { background: #e07b2a33; }
+.automatic-rating.miss,
+.automatic-rating.blunder { background: #cc3b3233; }
+.automatic-rating.pending { animation: beat 1.2s infinite; }
+.review-progress-track i {
+  background: linear-gradient(90deg, #82a85b, #e4b96b, #82a85b);
+}
+
+/* ===== Final de partida con confeti ===== */
+.board-zone.game-over::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, #ffd45e 4px, transparent 5px),
+    radial-gradient(circle, #ef6f5e 3px, transparent 4px),
+    radial-gradient(circle, #6fc2e8 3px, transparent 4px);
+  background-size: 130px 200px, 170px 320px, 110px 260px;
+  animation: confetti 2.5s linear 3 forwards;
+  opacity: .9;
+}
+.board-zone { position: relative; }
+.result-banner {
+  border: 3px solid #e4b96b;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px #0008;
+  z-index: 2;
+}
+
+/* ===== Un tema por rival ===== */
+
+/* --- Pip --- */
+body:has(.bot-levels button:nth-child(1).selected) .square.light {
+  background-color: #fff4d6;
+}
+body:has(.bot-levels button:nth-child(1).selected) .square.dark {
+  background-color: #f2a65a;
+}
+body:has(.bot-levels button:nth-child(1).selected) .square.light .rank,
+body:has(.bot-levels button:nth-child(1).selected) .square.light .file {
+  color: #8a4b1f;
+}
+body:has(.bot-levels button:nth-child(1).selected) .square.dark .rank,
+body:has(.bot-levels button:nth-child(1).selected) .square.dark .file {
+  color: #fff4d6;
+}
+body:has(.bot-levels button:nth-child(1).selected) .square.last-from,
+body:has(.bot-levels button:nth-child(1).selected) .square.last-to {
+  background-image: linear-gradient(#ff9f4366, #ff9f4366);
+}
+body:has(.bot-levels button:nth-child(1).selected) .square.selected {
+  box-shadow: inset 0 0 0 4px #ff9f43;
+  filter: brightness(1.12);
+}
+body:has(.bot-levels button:nth-child(1).selected) .chessboard {
+  border-color: #8a4b1f;
+  box-shadow: 0 20px 40px #8a4b1f66, 0 0 0 2px #ff9f43;
+}
+body:has(.bot-levels button:nth-child(1).selected) .sidebar {
+  background: linear-gradient(180deg, #5a3015, #2e180a);
+}
+body:has(.bot-levels button:nth-child(1).selected) .nav-link:hover {
+  background: #ff9f4333;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(1).selected) .welcome-bar h1 em {
+  color: #f2a65a;
+}
+body:has(.bot-levels button:nth-child(1).selected) .online-button,
+body:has(.bot-levels button:nth-child(1).selected) .review-start-button,
+body:has(.bot-levels button:nth-child(1).selected) .bot-extra button,
+body:has(.bot-levels button:nth-child(1).selected) .bot-extra select {
+  background: linear-gradient(135deg, #fff4d6, #ff9f43);
+  color: #2e180a;
+}
+body:has(.bot-levels button:nth-child(1).selected) .bot-levels button.selected {
+  background: #8a4b1f;
+  color: #fff;
+  box-shadow: 0 0 0 2px #ff9f43;
+}
+body:has(.bot-levels button:nth-child(1).selected) .bot-card {
+  border-top: 5px solid #ff9f43;
+  background: linear-gradient(160deg, #fff, #fff4d6);
+}
+body:has(.bot-levels button:nth-child(1).selected) .game-card,
+body:has(.bot-levels button:nth-child(1).selected) .insight-card {
+  border-color: #ff9f4388;
+}
+body:has(.bot-levels button:nth-child(1).selected) .clock.active {
+  box-shadow: 0 0 0 3px #ff9f43;
+  background: #8a4b1f;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(1).selected) .panel-tab.active {
+  color: #8a4b1f;
+  border-color: #ff9f43;
+}
+body:has(.bot-levels button:nth-child(1).selected) .result-banner {
+  border-color: #ff9f43;
+  background: linear-gradient(150deg, #5a3015, #2e180a);
+}
+body:has(.bot-levels button:nth-child(1).selected) ::-webkit-scrollbar-thumb {
+  background: #ff9f43;
+}
+body:has(.bot-levels button:nth-child(1).selected) .tool-button:hover,
+body:has(.bot-levels button:nth-child(1).selected) .icon-button:hover,
+body:has(.bot-levels button:nth-child(1).selected) .mini-tool:hover {
+  background: #fff4d6;
+  color: #8a4b1f;
+}
+body:has(.bot-levels button:nth-child(1).selected) .avatar {
+  box-shadow: 0 0 0 3px #ff9f43;
+}
+.bots .tile:nth-child(1) {
+  background: linear-gradient(145deg, #fff4d6, #f2a65a);
+  border-bottom: 7px solid #8a4b1f;
+}
+.bots .tile:nth-child(1):hover {
+  box-shadow: 0 24px 46px #ff9f4388;
+}
+
+/* --- Lola --- */
+body:has(.bot-levels button:nth-child(2).selected) .square.light {
+  background-color: #ffe6ef;
+}
+body:has(.bot-levels button:nth-child(2).selected) .square.dark {
+  background-color: #d9759a;
+}
+body:has(.bot-levels button:nth-child(2).selected) .square.light .rank,
+body:has(.bot-levels button:nth-child(2).selected) .square.light .file {
+  color: #6e2845;
+}
+body:has(.bot-levels button:nth-child(2).selected) .square.dark .rank,
+body:has(.bot-levels button:nth-child(2).selected) .square.dark .file {
+  color: #ffe6ef;
+}
+body:has(.bot-levels button:nth-child(2).selected) .square.last-from,
+body:has(.bot-levels button:nth-child(2).selected) .square.last-to {
+  background-image: linear-gradient(#e8588a66, #e8588a66);
+}
+body:has(.bot-levels button:nth-child(2).selected) .square.selected {
+  box-shadow: inset 0 0 0 4px #e8588a;
+  filter: brightness(1.12);
+}
+body:has(.bot-levels button:nth-child(2).selected) .chessboard {
+  border-color: #6e2845;
+  box-shadow: 0 20px 40px #6e284566, 0 0 0 2px #e8588a;
+}
+body:has(.bot-levels button:nth-child(2).selected) .sidebar {
+  background: linear-gradient(180deg, #4a1a30, #260d19);
+}
+body:has(.bot-levels button:nth-child(2).selected) .nav-link:hover {
+  background: #e8588a33;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(2).selected) .welcome-bar h1 em {
+  color: #d9759a;
+}
+body:has(.bot-levels button:nth-child(2).selected) .online-button,
+body:has(.bot-levels button:nth-child(2).selected) .review-start-button,
+body:has(.bot-levels button:nth-child(2).selected) .bot-extra button,
+body:has(.bot-levels button:nth-child(2).selected) .bot-extra select {
+  background: linear-gradient(135deg, #ffe6ef, #e8588a);
+  color: #260d19;
+}
+body:has(.bot-levels button:nth-child(2).selected) .bot-levels button.selected {
+  background: #6e2845;
+  color: #fff;
+  box-shadow: 0 0 0 2px #e8588a;
+}
+body:has(.bot-levels button:nth-child(2).selected) .bot-card {
+  border-top: 5px solid #e8588a;
+  background: linear-gradient(160deg, #fff, #ffe6ef);
+}
+body:has(.bot-levels button:nth-child(2).selected) .game-card,
+body:has(.bot-levels button:nth-child(2).selected) .insight-card {
+  border-color: #e8588a88;
+}
+body:has(.bot-levels button:nth-child(2).selected) .clock.active {
+  box-shadow: 0 0 0 3px #e8588a;
+  background: #6e2845;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(2).selected) .panel-tab.active {
+  color: #6e2845;
+  border-color: #e8588a;
+}
+body:has(.bot-levels button:nth-child(2).selected) .result-banner {
+  border-color: #e8588a;
+  background: linear-gradient(150deg, #4a1a30, #260d19);
+}
+body:has(.bot-levels button:nth-child(2).selected) ::-webkit-scrollbar-thumb {
+  background: #e8588a;
+}
+body:has(.bot-levels button:nth-child(2).selected) .tool-button:hover,
+body:has(.bot-levels button:nth-child(2).selected) .icon-button:hover,
+body:has(.bot-levels button:nth-child(2).selected) .mini-tool:hover {
+  background: #ffe6ef;
+  color: #6e2845;
+}
+body:has(.bot-levels button:nth-child(2).selected) .avatar {
+  box-shadow: 0 0 0 3px #e8588a;
+}
+.bots .tile:nth-child(2) {
+  background: linear-gradient(145deg, #ffe6ef, #d9759a);
+  border-bottom: 7px solid #6e2845;
+}
+.bots .tile:nth-child(2):hover {
+  box-shadow: 0 24px 46px #e8588a88;
+}
+
+/* --- Bruno --- */
+body:has(.bot-levels button:nth-child(3).selected) .square.light {
+  background-color: #ead9bd;
+}
+body:has(.bot-levels button:nth-child(3).selected) .square.dark {
+  background-color: #a9744f;
+}
+body:has(.bot-levels button:nth-child(3).selected) .square.light .rank,
+body:has(.bot-levels button:nth-child(3).selected) .square.light .file {
+  color: #4a2e1b;
+}
+body:has(.bot-levels button:nth-child(3).selected) .square.dark .rank,
+body:has(.bot-levels button:nth-child(3).selected) .square.dark .file {
+  color: #ead9bd;
+}
+body:has(.bot-levels button:nth-child(3).selected) .square.last-from,
+body:has(.bot-levels button:nth-child(3).selected) .square.last-to {
+  background-image: linear-gradient(#b9793f66, #b9793f66);
+}
+body:has(.bot-levels button:nth-child(3).selected) .square.selected {
+  box-shadow: inset 0 0 0 4px #b9793f;
+  filter: brightness(1.12);
+}
+body:has(.bot-levels button:nth-child(3).selected) .chessboard {
+  border-color: #4a2e1b;
+  box-shadow: 0 20px 40px #4a2e1b66, 0 0 0 2px #b9793f;
+}
+body:has(.bot-levels button:nth-child(3).selected) .sidebar {
+  background: linear-gradient(180deg, #3b2617, #1f140c);
+}
+body:has(.bot-levels button:nth-child(3).selected) .nav-link:hover {
+  background: #b9793f33;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(3).selected) .welcome-bar h1 em {
+  color: #a9744f;
+}
+body:has(.bot-levels button:nth-child(3).selected) .online-button,
+body:has(.bot-levels button:nth-child(3).selected) .review-start-button,
+body:has(.bot-levels button:nth-child(3).selected) .bot-extra button,
+body:has(.bot-levels button:nth-child(3).selected) .bot-extra select {
+  background: linear-gradient(135deg, #ead9bd, #b9793f);
+  color: #1f140c;
+}
+body:has(.bot-levels button:nth-child(3).selected) .bot-levels button.selected {
+  background: #4a2e1b;
+  color: #fff;
+  box-shadow: 0 0 0 2px #b9793f;
+}
+body:has(.bot-levels button:nth-child(3).selected) .bot-card {
+  border-top: 5px solid #b9793f;
+  background: linear-gradient(160deg, #fff, #ead9bd);
+}
+body:has(.bot-levels button:nth-child(3).selected) .game-card,
+body:has(.bot-levels button:nth-child(3).selected) .insight-card {
+  border-color: #b9793f88;
+}
+body:has(.bot-levels button:nth-child(3).selected) .clock.active {
+  box-shadow: 0 0 0 3px #b9793f;
+  background: #4a2e1b;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(3).selected) .panel-tab.active {
+  color: #4a2e1b;
+  border-color: #b9793f;
+}
+body:has(.bot-levels button:nth-child(3).selected) .result-banner {
+  border-color: #b9793f;
+  background: linear-gradient(150deg, #3b2617, #1f140c);
+}
+body:has(.bot-levels button:nth-child(3).selected) ::-webkit-scrollbar-thumb {
+  background: #b9793f;
+}
+body:has(.bot-levels button:nth-child(3).selected) .tool-button:hover,
+body:has(.bot-levels button:nth-child(3).selected) .icon-button:hover,
+body:has(.bot-levels button:nth-child(3).selected) .mini-tool:hover {
+  background: #ead9bd;
+  color: #4a2e1b;
+}
+body:has(.bot-levels button:nth-child(3).selected) .avatar {
+  box-shadow: 0 0 0 3px #b9793f;
+}
+.bots .tile:nth-child(3) {
+  background: linear-gradient(145deg, #ead9bd, #a9744f);
+  border-bottom: 7px solid #4a2e1b;
+}
+.bots .tile:nth-child(3):hover {
+  box-shadow: 0 24px 46px #b9793f88;
+}
+
+/* --- Vera --- */
+body:has(.bot-levels button:nth-child(4).selected) .square.light {
+  background-color: #eeeed2;
+}
+body:has(.bot-levels button:nth-child(4).selected) .square.dark {
+  background-color: #769656;
+}
+body:has(.bot-levels button:nth-child(4).selected) .square.light .rank,
+body:has(.bot-levels button:nth-child(4).selected) .square.light .file {
+  color: #34492a;
+}
+body:has(.bot-levels button:nth-child(4).selected) .square.dark .rank,
+body:has(.bot-levels button:nth-child(4).selected) .square.dark .file {
+  color: #eeeed2;
+}
+body:has(.bot-levels button:nth-child(4).selected) .square.last-from,
+body:has(.bot-levels button:nth-child(4).selected) .square.last-to {
+  background-image: linear-gradient(#82a85b66, #82a85b66);
+}
+body:has(.bot-levels button:nth-child(4).selected) .square.selected {
+  box-shadow: inset 0 0 0 4px #82a85b;
+  filter: brightness(1.12);
+}
+body:has(.bot-levels button:nth-child(4).selected) .chessboard {
+  border-color: #34492a;
+  box-shadow: 0 20px 40px #34492a66, 0 0 0 2px #82a85b;
+}
+body:has(.bot-levels button:nth-child(4).selected) .sidebar {
+  background: linear-gradient(180deg, #1d3024, #14221a);
+}
+body:has(.bot-levels button:nth-child(4).selected) .nav-link:hover {
+  background: #82a85b33;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(4).selected) .welcome-bar h1 em {
+  color: #769656;
+}
+body:has(.bot-levels button:nth-child(4).selected) .online-button,
+body:has(.bot-levels button:nth-child(4).selected) .review-start-button,
+body:has(.bot-levels button:nth-child(4).selected) .bot-extra button,
+body:has(.bot-levels button:nth-child(4).selected) .bot-extra select {
+  background: linear-gradient(135deg, #eeeed2, #82a85b);
+  color: #14221a;
+}
+body:has(.bot-levels button:nth-child(4).selected) .bot-levels button.selected {
+  background: #34492a;
+  color: #fff;
+  box-shadow: 0 0 0 2px #82a85b;
+}
+body:has(.bot-levels button:nth-child(4).selected) .bot-card {
+  border-top: 5px solid #82a85b;
+  background: linear-gradient(160deg, #fff, #eeeed2);
+}
+body:has(.bot-levels button:nth-child(4).selected) .game-card,
+body:has(.bot-levels button:nth-child(4).selected) .insight-card {
+  border-color: #82a85b88;
+}
+body:has(.bot-levels button:nth-child(4).selected) .clock.active {
+  box-shadow: 0 0 0 3px #82a85b;
+  background: #34492a;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(4).selected) .panel-tab.active {
+  color: #34492a;
+  border-color: #82a85b;
+}
+body:has(.bot-levels button:nth-child(4).selected) .result-banner {
+  border-color: #82a85b;
+  background: linear-gradient(150deg, #1d3024, #14221a);
+}
+body:has(.bot-levels button:nth-child(4).selected) ::-webkit-scrollbar-thumb {
+  background: #82a85b;
+}
+body:has(.bot-levels button:nth-child(4).selected) .tool-button:hover,
+body:has(.bot-levels button:nth-child(4).selected) .icon-button:hover,
+body:has(.bot-levels button:nth-child(4).selected) .mini-tool:hover {
+  background: #eeeed2;
+  color: #34492a;
+}
+body:has(.bot-levels button:nth-child(4).selected) .avatar {
+  box-shadow: 0 0 0 3px #82a85b;
+}
+.bots .tile:nth-child(4) {
+  background: linear-gradient(145deg, #eeeed2, #769656);
+  border-bottom: 7px solid #34492a;
+}
+.bots .tile:nth-child(4):hover {
+  box-shadow: 0 24px 46px #82a85b88;
+}
+
+/* --- Iker --- */
+body:has(.bot-levels button:nth-child(5).selected) .square.light {
+  background-color: #f3ddd5;
+}
+body:has(.bot-levels button:nth-child(5).selected) .square.dark {
+  background-color: #b5493c;
+}
+body:has(.bot-levels button:nth-child(5).selected) .square.light .rank,
+body:has(.bot-levels button:nth-child(5).selected) .square.light .file {
+  color: #4c1712;
+}
+body:has(.bot-levels button:nth-child(5).selected) .square.dark .rank,
+body:has(.bot-levels button:nth-child(5).selected) .square.dark .file {
+  color: #f3ddd5;
+}
+body:has(.bot-levels button:nth-child(5).selected) .square.last-from,
+body:has(.bot-levels button:nth-child(5).selected) .square.last-to {
+  background-image: linear-gradient(#d9534a66, #d9534a66);
+}
+body:has(.bot-levels button:nth-child(5).selected) .square.selected {
+  box-shadow: inset 0 0 0 4px #d9534a;
+  filter: brightness(1.12);
+}
+body:has(.bot-levels button:nth-child(5).selected) .chessboard {
+  border-color: #4c1712;
+  box-shadow: 0 20px 40px #4c171266, 0 0 0 2px #d9534a;
+}
+body:has(.bot-levels button:nth-child(5).selected) .sidebar {
+  background: linear-gradient(180deg, #3d1411, #200a08);
+}
+body:has(.bot-levels button:nth-child(5).selected) .nav-link:hover {
+  background: #d9534a33;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(5).selected) .welcome-bar h1 em {
+  color: #b5493c;
+}
+body:has(.bot-levels button:nth-child(5).selected) .online-button,
+body:has(.bot-levels button:nth-child(5).selected) .review-start-button,
+body:has(.bot-levels button:nth-child(5).selected) .bot-extra button,
+body:has(.bot-levels button:nth-child(5).selected) .bot-extra select {
+  background: linear-gradient(135deg, #f3ddd5, #d9534a);
+  color: #200a08;
+}
+body:has(.bot-levels button:nth-child(5).selected) .bot-levels button.selected {
+  background: #4c1712;
+  color: #fff;
+  box-shadow: 0 0 0 2px #d9534a;
+}
+body:has(.bot-levels button:nth-child(5).selected) .bot-card {
+  border-top: 5px solid #d9534a;
+  background: linear-gradient(160deg, #fff, #f3ddd5);
+}
+body:has(.bot-levels button:nth-child(5).selected) .game-card,
+body:has(.bot-levels button:nth-child(5).selected) .insight-card {
+  border-color: #d9534a88;
+}
+body:has(.bot-levels button:nth-child(5).selected) .clock.active {
+  box-shadow: 0 0 0 3px #d9534a;
+  background: #4c1712;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(5).selected) .panel-tab.active {
+  color: #4c1712;
+  border-color: #d9534a;
+}
+body:has(.bot-levels button:nth-child(5).selected) .result-banner {
+  border-color: #d9534a;
+  background: linear-gradient(150deg, #3d1411, #200a08);
+}
+body:has(.bot-levels button:nth-child(5).selected) ::-webkit-scrollbar-thumb {
+  background: #d9534a;
+}
+body:has(.bot-levels button:nth-child(5).selected) .tool-button:hover,
+body:has(.bot-levels button:nth-child(5).selected) .icon-button:hover,
+body:has(.bot-levels button:nth-child(5).selected) .mini-tool:hover {
+  background: #f3ddd5;
+  color: #4c1712;
+}
+body:has(.bot-levels button:nth-child(5).selected) .avatar {
+  box-shadow: 0 0 0 3px #d9534a;
+}
+.bots .tile:nth-child(5) {
+  background: linear-gradient(145deg, #f3ddd5, #b5493c);
+  border-bottom: 7px solid #4c1712;
+}
+.bots .tile:nth-child(5):hover {
+  box-shadow: 0 24px 46px #d9534a88;
+}
+
+/* --- Orion --- */
+body:has(.bot-levels button:nth-child(6).selected) .square.light {
+  background-color: #dee8f5;
+}
+body:has(.bot-levels button:nth-child(6).selected) .square.dark {
+  background-color: #5b7fb0;
+}
+body:has(.bot-levels button:nth-child(6).selected) .square.light .rank,
+body:has(.bot-levels button:nth-child(6).selected) .square.light .file {
+  color: #1d2f4d;
+}
+body:has(.bot-levels button:nth-child(6).selected) .square.dark .rank,
+body:has(.bot-levels button:nth-child(6).selected) .square.dark .file {
+  color: #dee8f5;
+}
+body:has(.bot-levels button:nth-child(6).selected) .square.last-from,
+body:has(.bot-levels button:nth-child(6).selected) .square.last-to {
+  background-image: linear-gradient(#5b8fd466, #5b8fd466);
+}
+body:has(.bot-levels button:nth-child(6).selected) .square.selected {
+  box-shadow: inset 0 0 0 4px #5b8fd4;
+  filter: brightness(1.12);
+}
+body:has(.bot-levels button:nth-child(6).selected) .chessboard {
+  border-color: #1d2f4d;
+  box-shadow: 0 20px 40px #1d2f4d66, 0 0 0 2px #5b8fd4;
+}
+body:has(.bot-levels button:nth-child(6).selected) .sidebar {
+  background: linear-gradient(180deg, #15233b, #0b1220);
+}
+body:has(.bot-levels button:nth-child(6).selected) .nav-link:hover {
+  background: #5b8fd433;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(6).selected) .welcome-bar h1 em {
+  color: #5b7fb0;
+}
+body:has(.bot-levels button:nth-child(6).selected) .online-button,
+body:has(.bot-levels button:nth-child(6).selected) .review-start-button,
+body:has(.bot-levels button:nth-child(6).selected) .bot-extra button,
+body:has(.bot-levels button:nth-child(6).selected) .bot-extra select {
+  background: linear-gradient(135deg, #dee8f5, #5b8fd4);
+  color: #0b1220;
+}
+body:has(.bot-levels button:nth-child(6).selected) .bot-levels button.selected {
+  background: #1d2f4d;
+  color: #fff;
+  box-shadow: 0 0 0 2px #5b8fd4;
+}
+body:has(.bot-levels button:nth-child(6).selected) .bot-card {
+  border-top: 5px solid #5b8fd4;
+  background: linear-gradient(160deg, #fff, #dee8f5);
+}
+body:has(.bot-levels button:nth-child(6).selected) .game-card,
+body:has(.bot-levels button:nth-child(6).selected) .insight-card {
+  border-color: #5b8fd488;
+}
+body:has(.bot-levels button:nth-child(6).selected) .clock.active {
+  box-shadow: 0 0 0 3px #5b8fd4;
+  background: #1d2f4d;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(6).selected) .panel-tab.active {
+  color: #1d2f4d;
+  border-color: #5b8fd4;
+}
+body:has(.bot-levels button:nth-child(6).selected) .result-banner {
+  border-color: #5b8fd4;
+  background: linear-gradient(150deg, #15233b, #0b1220);
+}
+body:has(.bot-levels button:nth-child(6).selected) ::-webkit-scrollbar-thumb {
+  background: #5b8fd4;
+}
+body:has(.bot-levels button:nth-child(6).selected) .tool-button:hover,
+body:has(.bot-levels button:nth-child(6).selected) .icon-button:hover,
+body:has(.bot-levels button:nth-child(6).selected) .mini-tool:hover {
+  background: #dee8f5;
+  color: #1d2f4d;
+}
+body:has(.bot-levels button:nth-child(6).selected) .avatar {
+  box-shadow: 0 0 0 3px #5b8fd4;
+}
+.bots .tile:nth-child(6) {
+  background: linear-gradient(145deg, #dee8f5, #5b7fb0);
+  border-bottom: 7px solid #1d2f4d;
+}
+.bots .tile:nth-child(6):hover {
+  box-shadow: 0 24px 46px #5b8fd488;
+}
+
+/* --- Nadia --- */
+body:has(.bot-levels button:nth-child(7).selected) .square.light {
+  background-color: #ece6fa;
+}
+body:has(.bot-levels button:nth-child(7).selected) .square.dark {
+  background-color: #8067b7;
+}
+body:has(.bot-levels button:nth-child(7).selected) .square.light .rank,
+body:has(.bot-levels button:nth-child(7).selected) .square.light .file {
+  color: #33235a;
+}
+body:has(.bot-levels button:nth-child(7).selected) .square.dark .rank,
+body:has(.bot-levels button:nth-child(7).selected) .square.dark .file {
+  color: #ece6fa;
+}
+body:has(.bot-levels button:nth-child(7).selected) .square.last-from,
+body:has(.bot-levels button:nth-child(7).selected) .square.last-to {
+  background-image: linear-gradient(#9a7be066, #9a7be066);
+}
+body:has(.bot-levels button:nth-child(7).selected) .square.selected {
+  box-shadow: inset 0 0 0 4px #9a7be0;
+  filter: brightness(1.12);
+}
+body:has(.bot-levels button:nth-child(7).selected) .chessboard {
+  border-color: #33235a;
+  box-shadow: 0 20px 40px #33235a66, 0 0 0 2px #9a7be0;
+}
+body:has(.bot-levels button:nth-child(7).selected) .sidebar {
+  background: linear-gradient(180deg, #251a42, #120c22);
+}
+body:has(.bot-levels button:nth-child(7).selected) .nav-link:hover {
+  background: #9a7be033;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(7).selected) .welcome-bar h1 em {
+  color: #8067b7;
+}
+body:has(.bot-levels button:nth-child(7).selected) .online-button,
+body:has(.bot-levels button:nth-child(7).selected) .review-start-button,
+body:has(.bot-levels button:nth-child(7).selected) .bot-extra button,
+body:has(.bot-levels button:nth-child(7).selected) .bot-extra select {
+  background: linear-gradient(135deg, #ece6fa, #9a7be0);
+  color: #120c22;
+}
+body:has(.bot-levels button:nth-child(7).selected) .bot-levels button.selected {
+  background: #33235a;
+  color: #fff;
+  box-shadow: 0 0 0 2px #9a7be0;
+}
+body:has(.bot-levels button:nth-child(7).selected) .bot-card {
+  border-top: 5px solid #9a7be0;
+  background: linear-gradient(160deg, #fff, #ece6fa);
+}
+body:has(.bot-levels button:nth-child(7).selected) .game-card,
+body:has(.bot-levels button:nth-child(7).selected) .insight-card {
+  border-color: #9a7be088;
+}
+body:has(.bot-levels button:nth-child(7).selected) .clock.active {
+  box-shadow: 0 0 0 3px #9a7be0;
+  background: #33235a;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(7).selected) .panel-tab.active {
+  color: #33235a;
+  border-color: #9a7be0;
+}
+body:has(.bot-levels button:nth-child(7).selected) .result-banner {
+  border-color: #9a7be0;
+  background: linear-gradient(150deg, #251a42, #120c22);
+}
+body:has(.bot-levels button:nth-child(7).selected) ::-webkit-scrollbar-thumb {
+  background: #9a7be0;
+}
+body:has(.bot-levels button:nth-child(7).selected) .tool-button:hover,
+body:has(.bot-levels button:nth-child(7).selected) .icon-button:hover,
+body:has(.bot-levels button:nth-child(7).selected) .mini-tool:hover {
+  background: #ece6fa;
+  color: #33235a;
+}
+body:has(.bot-levels button:nth-child(7).selected) .avatar {
+  box-shadow: 0 0 0 3px #9a7be0;
+}
+.bots .tile:nth-child(7) {
+  background: linear-gradient(145deg, #ece6fa, #8067b7);
+  border-bottom: 7px solid #33235a;
+}
+.bots .tile:nth-child(7):hover {
+  box-shadow: 0 24px 46px #9a7be088;
+}
+
+/* --- Titán --- */
+body:has(.bot-levels button:nth-child(8).selected) .square.light {
+  background-color: #c9ccd1;
+}
+body:has(.bot-levels button:nth-child(8).selected) .square.dark {
+  background-color: #4a4f59;
+}
+body:has(.bot-levels button:nth-child(8).selected) .square.light .rank,
+body:has(.bot-levels button:nth-child(8).selected) .square.light .file {
+  color: #101216;
+}
+body:has(.bot-levels button:nth-child(8).selected) .square.dark .rank,
+body:has(.bot-levels button:nth-child(8).selected) .square.dark .file {
+  color: #c9ccd1;
+}
+body:has(.bot-levels button:nth-child(8).selected) .square.last-from,
+body:has(.bot-levels button:nth-child(8).selected) .square.last-to {
+  background-image: linear-gradient(#e4b96b66, #e4b96b66);
+}
+body:has(.bot-levels button:nth-child(8).selected) .square.selected {
+  box-shadow: inset 0 0 0 4px #e4b96b;
+  filter: brightness(1.12);
+}
+body:has(.bot-levels button:nth-child(8).selected) .chessboard {
+  border-color: #101216;
+  box-shadow: 0 20px 40px #10121666, 0 0 0 2px #e4b96b;
+}
+body:has(.bot-levels button:nth-child(8).selected) .sidebar {
+  background: linear-gradient(180deg, #17191e, #050607);
+}
+body:has(.bot-levels button:nth-child(8).selected) .nav-link:hover {
+  background: #e4b96b33;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(8).selected) .welcome-bar h1 em {
+  color: #4a4f59;
+}
+body:has(.bot-levels button:nth-child(8).selected) .online-button,
+body:has(.bot-levels button:nth-child(8).selected) .review-start-button,
+body:has(.bot-levels button:nth-child(8).selected) .bot-extra button,
+body:has(.bot-levels button:nth-child(8).selected) .bot-extra select {
+  background: linear-gradient(135deg, #c9ccd1, #e4b96b);
+  color: #050607;
+}
+body:has(.bot-levels button:nth-child(8).selected) .bot-levels button.selected {
+  background: #101216;
+  color: #fff;
+  box-shadow: 0 0 0 2px #e4b96b;
+}
+body:has(.bot-levels button:nth-child(8).selected) .bot-card {
+  border-top: 5px solid #e4b96b;
+  background: linear-gradient(160deg, #fff, #c9ccd1);
+}
+body:has(.bot-levels button:nth-child(8).selected) .game-card,
+body:has(.bot-levels button:nth-child(8).selected) .insight-card {
+  border-color: #e4b96b88;
+}
+body:has(.bot-levels button:nth-child(8).selected) .clock.active {
+  box-shadow: 0 0 0 3px #e4b96b;
+  background: #101216;
+  color: #fff;
+}
+body:has(.bot-levels button:nth-child(8).selected) .panel-tab.active {
+  color: #101216;
+  border-color: #e4b96b;
+}
+body:has(.bot-levels button:nth-child(8).selected) .result-banner {
+  border-color: #e4b96b;
+  background: linear-gradient(150deg, #17191e, #050607);
+}
+body:has(.bot-levels button:nth-child(8).selected) ::-webkit-scrollbar-thumb {
+  background: #e4b96b;
+}
+body:has(.bot-levels button:nth-child(8).selected) .tool-button:hover,
+body:has(.bot-levels button:nth-child(8).selected) .icon-button:hover,
+body:has(.bot-levels button:nth-child(8).selected) .mini-tool:hover {
+  background: #c9ccd1;
+  color: #101216;
+}
+body:has(.bot-levels button:nth-child(8).selected) .avatar {
+  box-shadow: 0 0 0 3px #e4b96b;
+}
+.bots .tile:nth-child(8) {
+  background: linear-gradient(145deg, #c9ccd1, #4a4f59);
+  border-bottom: 7px solid #101216;
+}
+.bots .tile:nth-child(8):hover {
+  box-shadow: 0 24px 46px #e4b96b88;
+}

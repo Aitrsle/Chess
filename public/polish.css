@@ -15,3 +15,5 @@ body { background: radial-gradient(ellipse at 80% 0%,#e5eddf 0,transparent 36%),
 button:focus-visible,input:focus-visible { outline: 3px solid #9dbd78; outline-offset: 3px; }
 @media(max-width:760px) { .app-main { padding-top: 23px; }.welcome-bar h1 { font-size: clamp(27px,7vw,35px); }.game-card { border-radius: 13px; } }
 @media(prefers-reduced-motion:reduce) { *,*:before,*:after { scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important; } }
+.online-modal{max-height:92vh;overflow-y:auto}#leaderboard{text-align:left;font-size:13px}
+.bot-card .bot-levels{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,1fr);gap:5px;width:100%}.bot-extra{grid-column:1/-1;display:flex;gap:6px;width:100%;margin-top:8px}.bot-extra button,.bot-extra select{flex:1;padding:9px;border-radius:8px;border:0;background:#8eaf69;color:#14221a;font-weight:700}
