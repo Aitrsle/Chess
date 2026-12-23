@@ -1022,6 +1022,10 @@ body:has(.bot-levels button:nth-child(8).selected) .avatar {
 }
 .bots .tile:nth-child(8):hover {
   box-shadow: 0 24px 46px #e4b96b88;
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> e4a21432bc85fb8d783bf001ab21cc41b75193d9
 }
 
 /* ===== Estadísticas, ajustes e historial ===== */
@@ -1044,3 +1048,9 @@ body.th-wood .square.light{background-color:#f0d3a2!important}body.th-wood .squa
 body.th-ice .square.light{background-color:#eef8fc!important}body.th-ice .square.dark{background-color:#6ba6c4!important}
 body.th-neon .square.light{background-color:#3b3466!important}body.th-neon .square.dark{background-color:#151030!important}
 body.th-neon .piece{filter:drop-shadow(0 0 6px #5ff4e0)}
+<<<<<<< HEAD
+=======
+=======
+}
+>>>>>>> bb4b9c93135b7efa7d25cfb7cbc1e900f88b7124
+>>>>>>> e4a21432bc85fb8d783bf001ab21cc41b75193d9

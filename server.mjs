@@ -110,6 +110,7 @@ function outcome(room) {
   return null;
 }
 
+<<<<<<< HEAD
 // Ligas online (en memoria: se borran al reiniciar).
 const cups = new Map();
 function scoreCup(room) {
@@ -140,6 +141,13 @@ function serialize(room) {
   const result = outcome(room);
   const info = (c) => room.seats[c] && { name: players[room.seats[c]].name, rating: players[room.seats[c]].rating, delta: room.delta?.[c] ?? null };
   return {
+=======
+function serialize(room) {
+  applyElo(room);
+  const result = outcome(room);
+  const info = (c) => room.seats[c] && { name: players[room.seats[c]].name, rating: players[room.seats[c]].rating, delta: room.delta?.[c] ?? null };
+  return {
+>>>>>>> e4a21432bc85fb8d783bf001ab21cc41b75193d9
     rated: room.rated,
     profiles: { white: info('white'), black: info('black') },
     roomId: room.id,
@@ -290,6 +298,7 @@ function seat(socket, room) {
 }
 
 io.on('connection', (socket) => {
+<<<<<<< HEAD
   const pid = socket.data.pid;
   socket.join('p:' + pid);
   const cupEvent = (event, run) => socket.on(event, (data, reply) => {
@@ -323,6 +332,8 @@ io.on('connection', (socket) => {
     ids.forEach((a, i) => ids.slice(i + 1).forEach((b) => cup.games.push({ a, b, score: null, room: 'T' + randomBytes(4).toString('hex').toUpperCase() })));
     return cup;
   });
+=======
+>>>>>>> e4a21432bc85fb8d783bf001ab21cc41b75193d9
   socket.on('match:find', (payload) => {
     leaveCurrentRoom(socket);
     const me = profile(socket, payload?.name);
