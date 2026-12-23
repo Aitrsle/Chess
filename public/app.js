@@ -4,15 +4,24 @@ const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const initialFen = new Chess().fen();
-const START_SECONDS = 600;
+let START_SECONDS = 600;
+const PLACEMENT_BOT = 2;
+let placing = false;
+let assisted = false; // se deshizo una jugada: la partida no puntúa
+let myElo = Number(localStorage.getItem('novachess_elo')) || null;
 
 /* Niveles del bot. El motor se limita de forma real con UCI_Elo; antes los tres
    niveles solo cambiaban la profundidad y el nivel "Suave" seguía jugando a nivel de máster. */
-const BOT_LEVELS = {
-  8: { label: 'Suave', elo: 1350, depth: 6, movetime: 500, mood: 'Juega tranquilo. Ideal para calentar.' },
-  16: { label: 'Ágil', elo: 1900, depth: 12, movetime: 1000, mood: 'Observa, calcula y contraataca.' },
-  20: { label: 'Fiero', elo: null, depth: 16, movetime: 2000, mood: 'No regala casillas. Buena suerte.' }
-};
+const BOT_LEVELS = [
+  { name: 'Pip', label: 'Pip 400', elo: 400, rating: 400, depth: 1, movetime: 50, err: 0.7, mood: 'Acaba de aprender a mover.' },
+  { name: 'Lola', label: 'Lola 700', elo: 700, rating: 700, depth: 2, movetime: 80, err: 0.45, mood: 'Se deja piezas, pero aprovecha las tuyas.' },
+  { name: 'Bruno', label: 'Bruno 1000', elo: 1000, rating: 1000, depth: 4, movetime: 150, err: 0.25, mood: 'Juega con ganas y algún despiste.' },
+  { name: 'Vera', label: 'Vera 1350', elo: 1350, rating: 1350, depth: 6, movetime: 500, err: 0, mood: 'Sólida y tranquila.' },
+  { name: 'Iker', label: 'Iker 1600', elo: 1600, rating: 1600, depth: 8, movetime: 700, err: 0, mood: 'Le gusta atacar al rey.' },
+  { name: 'Orion', label: 'Orion 1900', elo: 1900, rating: 1900, depth: 12, movetime: 1000, err: 0, mood: 'Observa, calcula y contraataca.' },
+  { name: 'Nadia', label: 'Nadia 2300', elo: 2300, rating: 2300, depth: 14, movetime: 1500, err: 0, mood: 'Precisa en los finales.' },
+  { name: 'Titán', label: 'Titán máx.', elo: null, rating: 3000, depth: 16, movetime: 2000, err: 0, mood: 'No regala casillas.' },
+];
 const PIECE_NAMES = {
   p: ['peón blanco', 'peón negro'], n: ['caballo blanco', 'caballo negro'], b: ['alfil blanco', 'alfil negro'],
   r: ['torre blanca', 'torre negra'], q: ['dama blanca', 'dama negra'], k: ['rey blanco', 'rey negro']
@@ -28,7 +37,7 @@ let flipped = false;
 let soundOn = true;
 let analysisOn = true;
 let analysisDepth = 16;
-let botLevel = 16;
+let botLevel = 3;
 let engine = null;
 let engineReady = false;
 let engineBusy = false;
@@ -53,7 +62,12 @@ let suppressClick = false;
 let reviewState = null;
 let reviewJobSerial = 0;
 
-const socket = window.io ? window.io({ autoConnect: true }) : null;
+let token = localStorage.getItem('novachess_token');
+if (!token) { token = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, '0')).join(''); localStorage.setItem('novachess_token', token); }
+const myName = () => localStorage.getItem('novachess_name') || 'Invitado';
+let profiles = {};
+let searching = false;
+const socket = window.io ? window.io({ auth: { token } }) : null;
 
 /* ---------- Utilidades de posición ---------- */
 
@@ -288,6 +302,12 @@ function finishGame(outcome) {
   freezeClock();
   clock.running = null;
   result = outcome;
+  if (!placing && myElo && !assisted && moves.length >= 2) {
+    const score = outcome.winner === 'w' ? 1 : outcome.winner === 'b' ? 0 : 0.5;
+    const delta = Math.round(24 * (score - 1 / (1 + 10 ** ((BOT_LEVELS[botLevel].rating - myElo) / 400))));
+    saveElo(myElo + delta);
+    window.setTimeout(() => toast(`ELO contra bots: ${myElo} (${delta >= 0 ? '+' : ''}${delta})`), 3200);
+  }
   bannerDismissed = false;
   epoch += 1;
   botThinking = false;
@@ -295,6 +315,7 @@ function finishGame(outcome) {
   const { title, detail } = resultMessage(outcome);
   toast(`${title} ${detail}`);
   renderAll();
+  window.setTimeout(startGameReview, 600);
 }
 
 function renderResultBanner() {
@@ -322,6 +343,39 @@ function renderResultBanner() {
   banner.querySelector('#bannerClose').addEventListener('click', () => { bannerDismissed = true; renderResultBanner(); });
 }
 
+/* ---------- ELO y calibración ---------- */
+
+function saveElo(value) {
+  myElo = Math.max(100, Math.round(value));
+  localStorage.setItem('novachess_elo', myElo);
+}
+
+function startPlacement() {
+  if (online) leaveRoom();
+  resetLocalGame();
+  placing = true;
+  botLevel = PLACEMENT_BOT;
+  selectBotLevel(PLACEMENT_BOT);
+  renderAll();
+  toast('Calibración: juega al menos 10 jugadas. Sin ayudas ni deshacer.');
+}
+
+// Mezcla el resultado con la precisión de tus jugadas según la review.
+function finishPlacement() {
+  if (!placing || !result) return;
+  if (moves.filter((m) => m.color === 'w').length < 10) return toast('Partida demasiado corta para calibrar. Inténtalo de nuevo.');
+  const accuracy = estimateAccuracy('w');
+  if (accuracy === null) return;
+  const score = result.winner === 'w' ? 1 : result.winner === 'b' ? 0 : 0.5;
+  const byResult = BOT_LEVELS[PLACEMENT_BOT].rating + (score - 0.5) * 600;
+  const byAccuracy = Math.max(300, Math.min(2200, 400 + (accuracy - 50) * 36));
+  saveElo((byResult + byAccuracy) / 2);
+  placing = false;
+  socket?.emit('profile:placement', { rating: myElo, name: myName() });
+  renderAll();
+  toast(`Tu ELO inicial es ${myElo}.`);
+}
+
 /* ---------- Bot ---------- */
 
 function requestBotMove() {
@@ -329,7 +383,8 @@ function requestBotMove() {
   botThinking = true;
   renderStatus();
   const fen = game.fen();
-  if (engineReady) queueEngine({ type: 'bot', fen, epoch, level: botLevel, requestedAt: Date.now() });
+  if (Math.random() < BOT_LEVELS[botLevel].err) window.setTimeout(() => fallbackBotMove(fen, epoch), 600);
+  else if (engineReady) queueEngine({ type: 'bot', fen, epoch, level: botLevel, requestedAt: Date.now() });
   else window.setTimeout(() => fallbackBotMove(fen, epoch), 450);
 }
 
@@ -446,7 +501,7 @@ function renderStatus() {
   else if (online) turnText = 'TURNO RIVAL';
   $('#playerTurn').textContent = turnText;
   $('#playerTurn').classList.toggle('your-turn', playerActive);
-  $('#gameTitle').textContent = online ? `SALA ${roomId || 'PRIVADA'}` : (botThinking ? 'ORION ESTÁ PENSANDO' : 'PARTIDA DE PRÁCTICA');
+  $('#gameTitle').textContent = online ? `SALA ${roomId || 'PRIVADA'}` : (botThinking ? `${BOT_LEVELS[botLevel].name.toUpperCase()} ESTÁ PENSANDO` : 'PARTIDA DE PRÁCTICA');
   let status = 'Análisis local activo';
   if (!engineReady) status = engine ? 'Cargando motor local…' : 'Motor no disponible — juego local activo';
   else if (!analysisOn) status = 'Análisis detenido';
@@ -466,19 +521,23 @@ function renderStatus() {
 function renderPlayers() {
   const level = BOT_LEVELS[botLevel];
   if (!online) {
-    $('#opponentName').textContent = 'Orion';
-    $('#opponentMeta').textContent = engineReady ? `Bot local · ${level.label}` : 'Bot local · preparando motor';
-    $('#playerName').innerHTML = 'Alex Reyes <span class="verified">✓</span>';
-    $('#playerMeta').textContent = 'Tu tablero · 1.746';
+    $('#opponentName').textContent = level.name;
+    $('#opponentMeta').textContent = engineReady ? `Bot · ${level.elo || 'fuerza máxima'}` : 'Bot local · preparando motor';
+    $('#playerName').textContent = myName();
+    $('#playerMeta').textContent = placing ? 'Calibrando…' : (myElo ? `ELO ${myElo}` : 'Sin calibrar');
+    $('.bot-copy h2').textContent = level.name;
+    $('#botMood').textContent = level.mood;
     return;
   }
   const spectator = playerColor === 'spectator';
   const isBlack = playerColor === 'b';
-  $('#playerName').innerHTML = spectator ? 'Espectador' : 'Alex Reyes <span class="verified">✓</span>';
-  $('#playerMeta').textContent = spectator ? 'Observando la sala' : (isBlack ? 'Negras · sala privada' : 'Blancas · sala privada');
-  const otherPresent = isBlack ? roomPresence.white : roomPresence.black;
-  $('#opponentName').textContent = spectator ? 'Jugadores' : (otherPresent ? 'Oponente conectado' : 'Esperando rival');
-  $('#opponentMeta').textContent = spectator ? `${roomPresence.white ? 'Blancas' : '—'} · ${roomPresence.black ? 'Negras' : '—'}` : (isBlack ? 'Blancas · sala privada' : 'Negras · sala privada');
+  const label = (p) => p ? `${p.name} · ${p.rating}${p.delta === null ? '' : ` (${p.delta >= 0 ? '+' : ''}${p.delta})`}` : 'Esperando rival';
+  const mine = isBlack ? profiles.black : profiles.white;
+  const theirs = isBlack ? profiles.white : profiles.black;
+  $('#playerName').textContent = label(mine);
+  $('#playerMeta').textContent = spectator ? 'Observando · blancas' : (isBlack ? 'Negras' : 'Blancas');
+  $('#opponentName').textContent = label(theirs);
+  $('#opponentMeta').textContent = (isBlack ? roomPresence.white : roomPresence.black) ? 'Conectado' : 'Desconectado';
 }
 
 /* ---------- Relojes ---------- */
@@ -622,7 +681,7 @@ function startEngineJob(job) {
     const level = BOT_LEVELS[job.level];
     if (level.elo) {
       engine.postMessage('setoption name UCI_LimitStrength value true');
-      engine.postMessage(`setoption name UCI_Elo value ${level.elo}`);
+      engine.postMessage(`setoption name UCI_Elo value ${Math.max(1320, level.elo)}`);
     } else {
       engine.postMessage('setoption name UCI_LimitStrength value false');
     }
@@ -659,6 +718,7 @@ function runQueuedEngineJob() {
 }
 
 function scheduleAnalysis() {
+  if (placing && !result) { $('#pvLine').textContent = 'Sin ayudas durante la calibración.'; return; }
   window.clearTimeout(analysisTimer);
   if (!analysisOn || !engineReady || botThinking || result || reviewState?.running) return;
   const fen = boardFen();
@@ -709,7 +769,7 @@ function captureReviewInfo(line, job) {
   const depth = line.match(/\bdepth (\d+)/)?.[1];
   if (!score || !reviewState || job.reviewId !== reviewState.id) return;
   let value = Number(score[2]);
-  if (score[1] === 'mate') value = Math.sign(value || 1) * 10000;
+  if (score[1] === 'mate') value = value > 0 ? 10000 : -10000; // "mate 0" = el que mueve está mateado
   if (job.fen.split(' ')[1] === 'b') value *= -1; // siempre perspectiva de blancas
   job.latestScore = value;
   job.latestDepth = Number(depth || 0);
@@ -786,21 +846,26 @@ function completeReviewStage(job, bestMove) {
   const move = moves[reviewState.index];
   const moverSign = move.color === 'w' ? 1 : -1;
   const beforeForMover = reviewState.beforeScore * moverSign;
-  const afterForMover = -score * moverSign;
+  const afterForMover = score * moverSign; // ambas notas ya están en perspectiva de blancas
+  const win = (cp) => 100 / (1 + Math.exp(-0.00368208 * cp));
+  const drop = Math.max(0, win(beforeForMover) - win(afterForMover));
+  const rivalErred = ['mistake', 'blunder', 'miss'].includes(moves[reviewState.index - 1]?.review?.kind);
   const loss = Math.max(0, (beforeForMover - afterForMover) / 100);
   const playedBest = reviewUci(move) === reviewState.bestMove;
   let kind, label, symbol;
   const beforeFen = reviewState.index === 0 ? initialFen : moves[reviewState.index - 1].fen;
   const materialSacrifice = materialBalance(beforeFen, move.color) - materialBalance(move.fen, move.color);
   if (isRecognizedBookMove(reviewState.index)) [kind, label, symbol] = ['book', 'Book Move', '▣'];
-  else if (playedBest && materialSacrifice >= 2.5 && loss <= 0.10) [kind, label, symbol] = ['brilliant', 'Brilliant', '‼'];
+  else if (playedBest && materialSacrifice >= 2.5 && drop <= 2) [kind, label, symbol] = ['brilliant', 'Brilliant', '‼'];
+  else if (playedBest && rivalErred) [kind, label, symbol] = ['great', 'Great', '!'];
   else if (playedBest) [kind, label, symbol] = ['best', 'Best Move', '★'];
-  else if (loss <= 0.10) [kind, label, symbol] = ['excellent', 'Excellent', '✓'];
-  else if (loss <= 0.25) [kind, label, symbol] = ['good', 'Good', '·'];
-  else if (loss <= 0.55) [kind, label, symbol] = ['inaccuracy', 'Inaccuracy', '?!'];
-  else if (loss <= 1.20) [kind, label, symbol] = ['mistake', 'Mistake', '?'];
+  else if (drop <= 2) [kind, label, symbol] = ['excellent', 'Excellent', '✓'];
+  else if (drop <= 5) [kind, label, symbol] = ['good', 'Good', '·'];
+  else if (rivalErred && drop > 10) [kind, label, symbol] = ['miss', 'Miss', '×'];
+  else if (drop <= 10) [kind, label, symbol] = ['inaccuracy', 'Inaccuracy', '?!'];
+  else if (drop <= 20) [kind, label, symbol] = ['mistake', 'Mistake', '?'];
   else [kind, label, symbol] = ['blunder', 'Blunder', '??'];
-  move.review = { kind, label, symbol, loss, bestMove: reviewState.bestMove, before: reviewState.beforeScore, after: score, depth: job.latestDepth };
+  move.review = { drop, kind, label, symbol, loss, bestMove: reviewState.bestMove, before: reviewState.beforeScore, after: score, depth: job.latestDepth };
   reviewState.index += 1;
   reviewState.stage = 'before';
   reviewState.current = null;
@@ -813,7 +878,7 @@ function estimateAccuracy(color) {
   const reviewed = moves.filter((move) => move.color === color && move.review);
   if (!reviewed.length) return null;
   // Modelo transparente propio: penaliza de forma exponencial la pérdida de evaluación.
-  const scores = reviewed.map((move) => Math.max(0, Math.min(100, 100 * Math.exp(-move.review.loss / 1.65))));
+  const scores = reviewed.map((move) => Math.max(0, Math.min(100, 103.17 * Math.exp(-0.04354 * move.review.drop) - 3.17)));
   return scores.reduce((sum, value) => sum + value, 0) / scores.length;
 }
 
@@ -828,7 +893,7 @@ function updateReviewReport() {
   const white = estimateAccuracy('w');
   const black = estimateAccuracy('b');
   const reviewed = moves.filter((move) => move.review);
-  const accuracyValue = (move) => Math.max(0, Math.min(100, 100 * Math.exp(-move.review.loss / 1.65)));
+  const accuracyValue = (move) => Math.max(0, Math.min(100, 103.17 * Math.exp(-0.04354 * move.review.drop) - 3.17));
   const avg = reviewed.length ? reviewed.reduce((sum, move) => sum + accuracyValue(move), 0) / reviewed.length : null;
   const categories = ['brilliant','great','best','excellent','good','book','inaccuracy','mistake','miss','blunder'];
   categories.forEach((kind) => {
@@ -891,6 +956,7 @@ function finishGameReview() {
   updateReviewReport();
   renderMoves();
   toast('Análisis de NovaChess completado.');
+  finishPlacement();
 }
 
 function renderAnalysisIdle() {
@@ -938,6 +1004,11 @@ function resetLocalGame() {
   game = new Chess();
   moves = [];
   reviewState = null;
+  placing = false;
+  assisted = false;
+  $('#reviewRun').disabled = false;
+  $('#reviewRun').textContent = 'Analizar partida';
+  $('#reviewProgress').style.width = '0%';
   reviewIndex = 0;
   result = null;
   bannerDismissed = false;
@@ -959,6 +1030,8 @@ function newGame() {
 function undoMove() {
   if (online) return toast('En salas en directo no se puede deshacer. Habla con tu rival.');
   if (!moves.length) return;
+  if (placing) return toast('En la calibración no se puede deshacer.');
+  assisted = true;
   // Cancela al bot si estaba pensando y devuelve el turno a las blancas.
   epoch += 1;
   botThinking = false;
@@ -1053,7 +1126,7 @@ function generateCode() {
 function joinRoom() {
   const code = $('#roomCode').value.trim().toUpperCase() || generateCode();
   if (!socket?.connected) return toast('Conecta el servidor con “npm start” antes de crear una sala.');
-  socket.emit('room:join', { roomId: code }, async (reply) => {
+  socket.emit('room:join', { roomId: code, name: myName() }, async (reply) => {
     if (!reply?.ok) return toast(reply?.message || 'No se pudo abrir la sala.');
     enterRoom(reply);
     $('#onlineModal').classList.add('hidden');
@@ -1093,7 +1166,10 @@ function syncRoomState(state, silent = false) {
   const previousResult = result;
   const previousPresence = roomPresence;
   game.load(state.fen);
-  moves = state.history || [];
+  const reviews = new Map(moves.map((m, i) => [`${i} ${m.fen}`, m.review]));
+  moves = (state.history || []).map((m, i) => ({ ...m, review: reviews.get(`${i} ${m.fen}`) }));
+  profiles = state.profiles || {};
+  if (!state.result && previousResult) reviewState = null;
   if (reviewIndex === previousLength || silent) reviewIndex = moves.length; // no arrastra al usuario si está revisando
   reviewIndex = Math.min(reviewIndex, moves.length);
   roomPresence = state.presence || roomPresence;
@@ -1113,6 +1189,7 @@ function syncRoomState(state, silent = false) {
     bannerDismissed = false;
     const { title, detail } = resultMessage(result);
     toast(`${title} ${detail}`);
+    window.setTimeout(startGameReview, 600);
   }
   renderAll();
 }
@@ -1132,7 +1209,7 @@ function exportPgn() {
   replay.setHeader('Site', 'NovaChess');
   replay.setHeader('Date', `${now.getFullYear()}.${pad(now.getMonth() + 1)}.${pad(now.getDate())}`);
   replay.setHeader('White', online ? 'Blancas' : 'Alex Reyes');
-  replay.setHeader('Black', online ? 'Negras' : `Orion (Stockfish, nivel ${level.label})`);
+  replay.setHeader('Black', online ? 'Negras' : `Bot ${level.label}`);
   replay.setHeader('Result', result ? (result.winner === 'w' ? '1-0' : result.winner === 'b' ? '0-1' : '1/2-1/2') : '*');
   const blob = new Blob([replay.pgn({ maxWidth: 80 })], { type: 'application/x-chess-pgn' });
   const url = URL.createObjectURL(blob);
@@ -1224,8 +1301,9 @@ function bindBoard() {
 /* ---------- Interfaz ---------- */
 
 function selectBotLevel(level) {
-  const next = BOT_LEVELS[level] ? Number(level) : 16;
-  if (next !== botLevel && !online && moves.length && !result) toast('El nuevo nivel se aplicará a partir de la siguiente jugada de Orion.');
+  const next = BOT_LEVELS[level] ? Number(level) : 3;
+  if (next !== botLevel && !online && moves.length && !result) return toast('Termina la partida o empieza otra para cambiar de rival.');
+  if (placing && next !== PLACEMENT_BOT) placing = false;
   botLevel = next;
   $$('#botLevels button').forEach((item) => item.classList.toggle('selected', Number(item.dataset.botDepth) === botLevel));
   $('#botMood').textContent = BOT_LEVELS[botLevel].mood;
@@ -1270,6 +1348,17 @@ function bindUI() {
     if (analysisOn) scheduleAnalysis();
   });
   $$('.depth-buttons button').forEach((button) => button.addEventListener('click', () => selectAnalysisDepth(button.dataset.depth)));
+  $('#botLevels').replaceChildren(...BOT_LEVELS.map((bot, i) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: bot.label, className: i === botLevel ? 'selected' : '' });
+    b.dataset.botDepth = i;
+    return b;
+  }));
+  $('#placement').addEventListener('click', startPlacement);
+  $('#timeControl').addEventListener('change', (event) => {
+    if (online || (moves.length && !result)) { event.target.value = START_SECONDS; return toast('Cambia el ritmo antes de empezar una partida local.'); }
+    START_SECONDS = Number(event.target.value);
+    newGame();
+  });
   $$('#botLevels button').forEach((button) => button.addEventListener('click', () => selectBotLevel(button.dataset.botDepth)));
   $$('.panel-tab').forEach((tab) => tab.addEventListener('click', () => {
     $$('.panel-tab').forEach((item) => { item.classList.toggle('active', item === tab); item.setAttribute('aria-selected', String(item === tab)); });
@@ -1282,12 +1371,25 @@ function bindUI() {
   $('#promotionModal').addEventListener('click', (event) => { if (event.target.id === 'promotionModal') closePromotion(); });
   $('#randomRoom').addEventListener('click', () => { $('#roomCode').value = generateCode(); });
   $('#joinRoom').addEventListener('click', joinRoom);
+  $('#findMatch').addEventListener('click', () => {
+    if (!socket?.connected) return toast('Sin conexión con el servidor.');
+    searching = !searching;
+    if (searching && online) leaveRoom();
+    socket.emit(searching ? 'match:find' : 'match:cancel', { name: myName() });
+    $('#findMatch').textContent = searching ? 'Buscando rival… (cancelar)' : 'Buscar rival con ELO';
+  });
+  $('#onlineButton').addEventListener('click', async () => {
+    try {
+      const top = await (await fetch('/api/leaderboard')).json();
+      $('#leaderboard').replaceChildren(...top.map((p) => Object.assign(document.createElement('li'), { textContent: `${p.name} · ${p.rating}` })));
+    } catch { /* la clasificación es opcional */ }
+  });
   $('#roomCode').addEventListener('keydown', (event) => { if (event.key === 'Enter') joinRoom(); });
   $('#quickNew').addEventListener('click', () => { if (online) leaveRoom(); else newGame(); });
   $('#quickReview').addEventListener('click', () => $('#reviewButton').click());
   $('#quickRoom').addEventListener('click', () => $('#onlineButton').click());
   $('#quickFocus').addEventListener('click', () => { if (online) leaveRoom(); });
-  $('#botFocus').addEventListener('click', () => { if (online) leaveRoom(); else toast('Orion está listo. Tú llevas blancas.'); });
+  $('#botFocus').addEventListener('click', () => { if (online) leaveRoom(); else toast('Elige tu rival. Tú llevas blancas.'); });
   $('#roomFocus').addEventListener('click', () => $('#onlineButton').click());
   $$('.nav-link').forEach((item) => item.addEventListener('click', () => {
     $$('.nav-link').forEach((link) => link.classList.toggle('active', link === item));
@@ -1320,7 +1422,7 @@ function bindSocket() {
     renderStatus();
     if (online && roomId) {
       // Reconexión: volvemos a entrar en la sala donde estábamos.
-      socket.emit('room:join', { roomId }, (reply) => {
+      socket.emit('room:join', { roomId, name: myName() }, (reply) => {
         if (reply?.ok) { enterRoom(reply); toast('Conexión recuperada.'); }
         else { leaveRoom(); toast('No se pudo volver a la sala.'); }
       });
@@ -1329,7 +1431,7 @@ function bindSocket() {
     const requested = new URLSearchParams(location.search).get('room');
     if (requested && !online) {
       $('#roomCode').value = requested;
-      socket.emit('room:join', { roomId: requested }, (reply) => {
+      socket.emit('room:join', { roomId: requested, name: myName() }, (reply) => {
         if (reply?.ok) {
           enterRoom(reply);
           toast(reply.color === 'spectator' ? `Sala ${reply.roomId}: estás observando.` : `Has entrado en la sala ${reply.roomId}.`);
@@ -1337,7 +1439,17 @@ function bindSocket() {
       });
     }
   });
+  socket.on('match:found', (reply) => {
+    searching = false;
+    $('#findMatch').textContent = 'Buscar rival con ELO';
+    $('#onlineModal').classList.add('hidden');
+    enterRoom(reply);
+    history.replaceState({}, '', `?room=${reply.roomId}`);
+    toast('¡Rival encontrado! Partida clasificatoria.');
+  });
+  socket.on('room:color', (color) => { playerColor = color === 'white' ? 'w' : 'b'; flipped = color === 'black'; });
   socket.on('disconnect', () => {
+    if (searching) { searching = false; $('#findMatch').textContent = 'Buscar rival con ELO'; }
     renderStatus();
     if (online) toast('Conexión perdida. Reintentando…');
   });
