@@ -7,6 +7,7 @@ const initialFen = new Chess().fen();
 let START_SECONDS = 600;
 const PLACEMENT_BOT = 2;
 let placing = false;
+<<<<<<< HEAD
 let gameId = Date.now();
 let viewing = null; // partida guardada abierta para analizar
 
@@ -28,6 +29,8 @@ function saveGame() {
   const old = savedGames().find((g) => g.id === gameId);
   storeGame({ id: gameId, date: old?.date || Date.now(), white: names[0], black: names[1], outcome, result, moves });
 }
+=======
+>>>>>>> fdcc3ed6c45fe9f307b2f6fd83b9ab7dc6b6a795
 let assisted = false; // se deshizo una jugada: la partida no puntúa
 let myElo = Number(localStorage.getItem('novachess_elo')) || null;
 
@@ -323,7 +326,10 @@ function finishGame(outcome) {
   freezeClock();
   clock.running = null;
   result = outcome;
+<<<<<<< HEAD
   saveGame();
+=======
+>>>>>>> fdcc3ed6c45fe9f307b2f6fd83b9ab7dc6b6a795
   if (!placing && myElo && !assisted && moves.length >= 2) {
     const score = outcome.winner === 'w' ? 1 : outcome.winner === 'b' ? 0 : 0.5;
     const delta = Math.round(24 * (score - 1 / (1 + 10 ** ((BOT_LEVELS[botLevel].rating - myElo) / 400))));
@@ -978,7 +984,10 @@ function finishGameReview() {
   updateReviewReport();
   renderMoves();
   toast('Análisis de NovaChess completado.');
+<<<<<<< HEAD
   saveGame();
+=======
+>>>>>>> fdcc3ed6c45fe9f307b2f6fd83b9ab7dc6b6a795
   finishPlacement();
 }
 
@@ -1029,8 +1038,11 @@ function resetLocalGame() {
   reviewState = null;
   placing = false;
   assisted = false;
+<<<<<<< HEAD
   viewing = null;
   gameId = Date.now();
+=======
+>>>>>>> fdcc3ed6c45fe9f307b2f6fd83b9ab7dc6b6a795
   $('#reviewRun').disabled = false;
   $('#reviewRun').textContent = 'Analizar partida';
   $('#reviewProgress').style.width = '0%';
@@ -1056,7 +1068,10 @@ function newGame() {
 function undoMove() {
   if (online) return toast('En salas en directo no se puede deshacer. Habla con tu rival.');
   if (!moves.length) return;
+<<<<<<< HEAD
   if (viewing) return toast('Esta partida guardada es solo para analizar.');
+=======
+>>>>>>> fdcc3ed6c45fe9f307b2f6fd83b9ab7dc6b6a795
   if (placing) return toast('En la calibración no se puede deshacer.');
   assisted = true;
   // Cancela al bot si estaba pensando y devuelve el turno a las blancas.
